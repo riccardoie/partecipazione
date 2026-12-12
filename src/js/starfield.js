@@ -89,6 +89,9 @@ class SkyCanvas {
     this.glitter = [];
     this.meteor = null;
     this.nextMeteorAt = performance.now() + rand(2500, 7000);
+    this.lift = 0; // 0 = curtain down, 1 = fully raised
+    this.cords = []; // lift-cord x positions in viewport px, shared by both drapes
+    this.isRight = canvas.parentElement.classList.contains('drape--right');
   }
 
   resize(viewportWidth, viewportHeight) {
@@ -107,7 +110,18 @@ class SkyCanvas {
     this.dpr = dpr;
 
     this.generate();
+    this.makeGatherBands();
     this.renderStatic();
+  }
+
+  /** Random spacing, depth and strength for each gather crease. */
+  makeGatherBands() {
+    this.bands = Array.from({ length: 8 }, (_, k) => ({
+      gap: (9 + k * 3) * rand(0.6, 1.5),
+      scale: (1 - (k + 1) / 10) * rand(0.75, 1.1),
+      strength: rand(0.5, 1),
+      width: rand(5, 12),
+    }));
   }
 
   /** Milky Way band: a diagonal line across the viewport. Returns 0..1 closeness. */
@@ -181,7 +195,7 @@ class SkyCanvas {
       height: this.height,
       offsetX: this.offsetX,
       vw: this.vw,
-      mirror: this.canvas.parentElement.classList.contains('drape--right'),
+      mirror: this.isRight,
     });
     this.shadowLayer = fabric.shadow;
 
@@ -238,11 +252,176 @@ class SkyCanvas {
     this.staticLayer = layer;
   }
 
+  /**
+   * Hem height (canvas px) at canvas x. Between lift cords the cloth hangs
+   * lower, forming swags that deepen as the curtain rises.
+   */
+  hemAt(x, base, depth) {
+    const gx = x + this.offsetX;
+    const cords = this.cords;
+    let i = 1;
+    while (i < cords.length - 1 && cords[i] < gx) i++;
+    const a = cords[i - 1];
+    const b = cords[i];
+    const f = Math.min(1, Math.max(0, (gx - a) / (b - a)));
+    return base + depth * Math.pow(Math.sin(f * Math.PI), 0.85);
+  }
+
+  hemPath(ctx, base, depth, offsetY = 0, depthScale = 1) {
+    const step = 6;
+    ctx.moveTo(-step, this.hemAt(-step, base, depth * depthScale) - offsetY);
+    for (let x = 0; x <= this.width + step; x += step) {
+      ctx.lineTo(x, this.hemAt(x, base, depth * depthScale) - offsetY);
+    }
+  }
+
   draw(now) {
+    const { ctx, width: W, height: H } = this;
+    const lift = this.lift;
+
+    // The hem travels from just below the bottom edge to above the top.
+    const smooth = (e0, e1, v) => {
+      const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+    const maxDepth = Math.min(Math.max(H * 0.07, 28), 70);
+    const depth = maxDepth * smooth(0, 0.25, lift);
+    const base = H + 4 - lift * (H + 40 + maxDepth);
+    const gather = smooth(0, 0.3, lift);
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Soft shadow the hem casts on the page below.
+    if (lift > 0) {
+      ctx.save();
+      ctx.lineJoin = 'round';
+      for (const [width, alpha, dy] of [[34, 0.12, 12], [18, 0.16, 6]]) {
+        ctx.beginPath();
+        this.hemPath(ctx, base, depth, -dy);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = `rgba(2, 5, 16, ${alpha * gather})`;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Everything above the hem is cloth.
+    ctx.save();
+    ctx.beginPath();
+    this.hemPath(ctx, base, depth);
+    ctx.lineTo(W + 10, -10);
+    ctx.lineTo(-10, -10);
+    ctx.closePath();
+    ctx.clip();
+
+    // The cloth itself rises a little as it gathers up.
+    ctx.save();
+    ctx.translate(0, -lift * H * 0.25);
+    this.drawCloth(now);
+    ctx.restore();
+
+    this.drawSeamTrim();
+    if (lift > 0) this.drawGathers(base, depth, gather);
+    ctx.restore();
+
+    if (lift > 0) this.drawHem(base, depth, gather);
+  }
+
+  /** Horizontal creases bunching up just above the rising hem. */
+  drawGathers(base, depth, gather) {
+    const { ctx } = this;
+    const bands = this.bands;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    let offset = 0;
+    bands.forEach((band, k) => {
+      offset += band.gap * gather;
+      const fade = gather * band.strength * (1 - k / (bands.length + 1));
+
+      // Soft shadow under the crease, a darker core, then a thin highlight on its crest.
+      ctx.beginPath();
+      this.hemPath(ctx, base, depth, offset, band.scale);
+      ctx.lineWidth = band.width;
+      ctx.strokeStyle = `rgba(3, 7, 22, ${0.32 * fade})`;
+      ctx.stroke();
+      ctx.lineWidth = band.width * 0.3;
+      ctx.strokeStyle = `rgba(3, 7, 22, ${0.35 * fade})`;
+      ctx.stroke();
+
+      ctx.beginPath();
+      this.hemPath(ctx, base, depth, offset + band.width * 0.6, band.scale);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = `rgba(150, 172, 235, ${0.16 * fade})`;
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  /** Gold fringe along the hem with small tassels at the lift cords. */
+  drawHem(base, depth, gather) {
+    const { ctx } = this;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(212, 175, 55, 0.6)';
+    ctx.shadowBlur = 8;
+
+    ctx.beginPath();
+    this.hemPath(ctx, base, depth);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#d4af37';
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    this.hemPath(ctx, base, depth, -2.5);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(243, 220, 155, 0.8)';
+    ctx.stroke();
+
+    // Tassels hang where the cords lift the cloth.
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = '#d4af37';
+    ctx.strokeStyle = '#e6c46a';
+    ctx.lineWidth = 1.2;
+    const len = 14 * gather;
+    for (const gx of this.cords) {
+      const x = gx - this.offsetX;
+      if (x < -10 || x > this.width + 10) continue;
+      const y = this.hemAt(x, base, depth);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + len);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(x, y + len + 3, 2.6, 4.2 * gather + 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /** Gold trim along the inner edge where the two drapes meet. */
+  drawSeamTrim() {
+    const { ctx } = this;
+    const inset = this.vw * 0.01;
+    const x = this.isRight ? inset : this.width - inset - 4;
+    const grad = ctx.createLinearGradient(0, 0, 0, this.height);
+    grad.addColorStop(0, '#f3dc9b');
+    grad.addColorStop(0.25, '#d4af37');
+    grad.addColorStop(0.5, '#a8862a');
+    grad.addColorStop(0.75, '#d4af37');
+    grad.addColorStop(1, '#f3dc9b');
+    ctx.save();
+    ctx.shadowColor = 'rgba(212, 175, 55, 0.65)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, 0, 4, this.height);
+    ctx.restore();
+  }
+
+  drawCloth(now) {
     const { ctx, sprites } = this;
     const t = now / 1000;
 
-    ctx.clearRect(0, 0, this.width, this.height);
     ctx.drawImage(this.staticLayer, 0, 0, this.width, this.height);
     ctx.globalCompositeOperation = 'lighter';
 
@@ -339,7 +518,7 @@ class SkyCanvas {
 
 /**
  * @param {HTMLCanvasElement[]} canvases
- * @returns {{ setActive(active: boolean): void }}
+ * @returns {{ setProgress(progress: number): void }}
  */
 export function initStarfield(canvases) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -353,6 +532,7 @@ export function initStarfield(canvases) {
 
   const skies = canvases.map((c) => new SkyCanvas(c, sprites));
   let active = true;
+  let progress = 0;
   let rafId = 0;
 
   const frame = (now) => {
@@ -373,10 +553,31 @@ export function initStarfield(canvases) {
     }
   }
 
+  /** Irregularly spaced lift cords, with one at each edge and one at the centre seam. */
+  function makeCords(vw) {
+    const cords = [0];
+    const half = vw / 2;
+    const minGap = Math.max(80, vw * 0.11);
+    const maxGap = Math.max(140, vw * 0.2);
+    for (const [start, end] of [[0, half], [half, vw]]) {
+      let x = start + rand(minGap, maxGap);
+      while (end - x > minGap * 0.8) {
+        cords.push(x);
+        x += rand(minGap, maxGap);
+      }
+      cords.push(end);
+    }
+    return cords;
+  }
+
   function resizeAll() {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
-    for (const sky of skies) sky.resize(vw, vh);
+    const cords = makeCords(vw);
+    for (const sky of skies) {
+      sky.cords = cords;
+      sky.resize(vw, vh);
+    }
     sync();
   }
 
@@ -401,10 +602,17 @@ export function initStarfield(canvases) {
   resizeAll();
 
   return {
-    setActive(value) {
-      if (value === active) return;
-      active = value;
-      sync();
+    setProgress(value) {
+      progress = value;
+      for (const sky of skies) sky.lift = progress;
+      const nowActive = progress < 1;
+      if (nowActive !== active) {
+        active = nowActive;
+        sync();
+      } else if (active && !rafId) {
+        // Not animating (reduced motion / hidden tab): redraw the new position.
+        for (const sky of skies) sky.draw(performance.now());
+      }
     },
   };
 }

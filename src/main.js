@@ -12,5 +12,5 @@ import { initStarfield } from './js/starfield.js';
 const stage = document.getElementById('stage');
 const starfield = initStarfield([...stage.querySelectorAll('.drape__stars')]);
 
-// Stop animating the sky once the drapes are fully open.
-initDrapes(stage, (p) => starfield.setActive(p < 1));
+// Scroll raises the curtain; the sky stops animating once it is fully up.
+initDrapes(stage, (p) => starfield.setProgress(p));

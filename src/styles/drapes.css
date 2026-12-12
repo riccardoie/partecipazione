@@ -1,6 +1,7 @@
 /*
- * Scroll-driven curtain reveal.
- * JS sets --p on .stage: 0 = drapes closed, 1 = fully open.
+ * Scroll-driven curtain reveal: the drapes rise from the hem upward.
+ * JS sets --p on .stage: 0 = drapes down, 1 = fully raised.
+ * The rising itself is drawn on the drape canvases (see starfield.js).
  */
 
 .stage {
@@ -30,7 +31,6 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  perspective: 1400px;
 }
 
 .stage.is-open .drapes {
@@ -45,21 +45,14 @@
   bottom: -2%;
   /* Slight overlap at the centre so there is no seam when closed. */
   width: 51vw;
-  will-change: transform;
 }
 
 .drape--left {
   left: 0;
-  transform-origin: 0% 0%;
-  transform: translateX(calc(var(--p) * -100%)) rotateY(calc(var(--p) * 18deg))
-    rotate(calc(var(--p) * 2.5deg));
 }
 
 .drape--right {
   right: 0;
-  transform-origin: 100% 0%;
-  transform: translateX(calc(var(--p) * 100%)) rotateY(calc(var(--p) * -18deg))
-    rotate(calc(var(--p) * -2.5deg));
 }
 
 .drape__stars {
@@ -68,34 +61,6 @@
   width: 100%;
   height: 100%;
   display: block;
-}
-
-/* Gold trim along the inner (meeting) edge. */
-.drape__trim {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: linear-gradient(
-    180deg,
-    var(--gold-300) 0%,
-    var(--gold-500) 25%,
-    var(--gold-600) 50%,
-    var(--gold-500) 75%,
-    var(--gold-300) 100%
-  );
-  box-shadow:
-    0 0 8px rgba(212, 175, 55, 0.65),
-    0 0 22px rgba(212, 175, 55, 0.25);
-}
-
-.drape--left .drape__trim {
-  right: 1vw;
-}
-
-.drape--right .drape__trim {
-  left: 1vw;
 }
 
 /* ---------- Scroll hint ---------- */
