@@ -1,0 +1,64 @@
+/**
+ * Picks the page language from the browser and fills in translated text.
+ *
+ * Elements opt in with data-i18n="key". A ?lang=xx URL parameter overrides
+ * detection (handy for testing or for sending a link in a given language).
+ */
+
+export const translations = {
+  it: {
+    'meta.title': 'Partecipazione di matrimonio',
+    'hint.scroll': 'Scorri',
+    'hero.eyebrow': 'Segnate la data',
+    'hero.title': 'Prossimamente',
+  },
+  no: {
+    'meta.title': 'Bryllupsinvitasjon',
+    'hint.scroll': 'Bla ned',
+    'hero.eyebrow': 'Sett av datoen',
+    'hero.title': 'Kommer snart',
+  },
+  en: {
+    'meta.title': 'Wedding invitation',
+    'hint.scroll': 'Scroll',
+    'hero.eyebrow': 'Save the date',
+    'hero.title': 'Coming soon',
+  },
+};
+
+const FALLBACK = 'en';
+
+// Browser language codes that map onto one of our translations.
+const ALIASES = { nb: 'no', nn: 'no' };
+
+/** Map a BCP 47 tag like "nb-NO" or "it-CH" to a supported language, or null. */
+function normalize(tag) {
+  if (!tag) return null;
+  const base = tag.toLowerCase().split('-')[0];
+  const lang = ALIASES[base] ?? base;
+  return lang in translations ? lang : null;
+}
+
+export function detectLanguage() {
+  const fromUrl = normalize(new URLSearchParams(window.location.search).get('lang'));
+  if (fromUrl) return fromUrl;
+
+  const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of preferred) {
+    const lang = normalize(tag);
+    if (lang) return lang;
+  }
+  return FALLBACK;
+}
+
+export function applyTranslations(lang, root = document) {
+  const dict = translations[lang] ?? translations[FALLBACK];
+  const t = (key) => dict[key] ?? translations[FALLBACK][key] ?? key;
+
+  document.documentElement.lang = lang;
+  document.title = t('meta.title');
+  root.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  return t;
+}

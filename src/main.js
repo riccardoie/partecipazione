@@ -6,8 +6,11 @@ import '@fontsource/great-vibes/400.css';
 import './styles/base.css';
 import './styles/drapes.css';
 
+import { applyTranslations, detectLanguage } from './js/i18n.js';
 import { initDrapes } from './js/drapes.js';
 import { initStarfield } from './js/starfield.js';
+
+applyTranslations(detectLanguage());
 
 const stage = document.getElementById('stage');
 const starfield = initStarfield([...stage.querySelectorAll('.drape__stars')]);
