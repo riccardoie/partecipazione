@@ -6,15 +6,21 @@ import '@fontsource/great-vibes/400.css';
 import './styles/base.css';
 import './styles/drapes.css';
 import './styles/reveal.css';
+import './styles/sections.css';
 
 import { couple } from './config.js';
 import { applyTranslations, detectLanguage } from './js/i18n.js';
+import { renderDetails } from './js/details.js';
 import { initDrapes } from './js/drapes.js';
+import { initRevealOnScroll } from './js/revealOnScroll.js';
 import { fitToWidth } from './js/fitText.js';
 import { initReveal } from './js/shootingStar.js';
 import { initStarfield } from './js/starfield.js';
 
-applyTranslations(detectLanguage());
+const lang = detectLanguage();
+applyTranslations(lang);
+renderDetails(lang);
+initRevealOnScroll();
 
 for (const el of document.querySelectorAll('[data-couple]')) {
   el.textContent = couple[el.dataset.couple];

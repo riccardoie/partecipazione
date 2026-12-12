@@ -1,0 +1,126 @@
+/* Content sections below the drapes. */
+
+.section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 6rem 1.5rem calc(6rem + env(safe-area-inset-bottom));
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Static starfield painted once (no animation, so free while scrolling). */
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 27% 72%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 41% 33%, rgba(243, 214, 130, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 58% 85%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 66% 12%, rgba(214, 226, 255, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 79% 58%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 88% 26%, rgba(243, 214, 130, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 7% 63%, rgba(214, 226, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 93% 81%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 35% 92%, rgba(243, 214, 130, 0.5), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(28, 49, 112, 0.45), transparent 70%),
+    linear-gradient(180deg, var(--blue-950) 0%, var(--blue-900) 50%, var(--blue-950) 100%);
+  background-size:
+    220px 220px, 260px 260px, 300px 300px, 240px 240px, 280px 280px,
+    320px 320px, 200px 200px, 340px 340px, 230px 230px, 290px 290px,
+    100% 100%, 100% 100%;
+}
+
+.section__inner {
+  width: min(100%, 40rem);
+}
+
+.section__eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+/* Thin gold rule with a small star, between blocks. */
+.section__divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 16rem);
+  margin: 3rem auto;
+  color: var(--gold-400);
+  font-size: 0.9rem;
+}
+
+.section__divider::before,
+.section__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+}
+
+/* ---------- Date ---------- */
+
+.details__date {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.35em;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 14vw, 6rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  text-shadow: 0 0 28px rgba(212, 175, 55, 0.3);
+}
+
+.details__sep {
+  color: var(--gold-500);
+  font-size: 0.5em;
+  transform: translateY(-0.4em);
+}
+
+.details__long {
+  margin: 1.25rem 0 0;
+  font-style: italic;
+  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+  color: var(--gold-300);
+}
+
+.details__long::first-letter {
+  text-transform: uppercase;
+}
+
+/* ---------- Scroll-in reveal ---------- */
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+  transition-delay: calc(var(--i, 0) * 120ms);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    transform: none;
+    transition: opacity 0.6s ease;
+  }
+}

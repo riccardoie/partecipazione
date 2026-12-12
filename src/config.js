@@ -5,3 +5,8 @@ export const couple = {
   first: 'Elisa',
   second: 'Riccardo',
 };
+
+export const wedding = {
+  // Year, month (1-12), day.
+  date: { year: 2027, month: 8, day: 29 },
+};

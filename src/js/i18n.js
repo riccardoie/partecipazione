@@ -10,16 +10,19 @@ export const translations = {
     'meta.title': 'Partecipazione di matrimonio',
     'hint.scroll': 'Scorri',
     'hero.eyebrow': 'Ci sposiamo',
+    'date.eyebrow': 'Segnate la data',
   },
   no: {
     'meta.title': 'Bryllupsinvitasjon',
     'hint.scroll': 'Bla ned',
     'hero.eyebrow': 'Vi gifter oss',
+    'date.eyebrow': 'Sett av datoen',
   },
   en: {
     'meta.title': 'Wedding invitation',
     'hint.scroll': 'Scroll',
     'hero.eyebrow': "We're getting married",
+    'date.eyebrow': 'Save the date',
   },
 };
 

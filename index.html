@@ -41,7 +41,17 @@
     </section>
 
     <main id="app">
-      <!-- The rest of the invitation goes here. -->
+      <section class="section details" id="details" aria-labelledby="date-numbers">
+        <div class="section__inner">
+          <p class="section__eyebrow reveal-on-scroll" data-i18n="date.eyebrow">Save the date</p>
+          <h2 class="details__date reveal-on-scroll" id="date-numbers" style="--i: 1">
+            <span data-date-part="day"></span><span class="details__sep" aria-hidden="true">✦</span><span
+              data-date-part="month"
+            ></span><span class="details__sep" aria-hidden="true">✦</span><span data-date-part="year"></span>
+          </h2>
+          <p class="details__long reveal-on-scroll" id="date-long" style="--i: 2"></p>
+        </div>
+      </section>
     </main>
 
     <script type="module" src="/src/main.js"></script>
