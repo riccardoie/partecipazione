@@ -62,49 +62,6 @@
     rotate(calc(var(--p) * -2.5deg));
 }
 
-/* Star-dusted cloth: vertical folds over an opaque night-blue base. */
-.drape__fabric {
-  --fold: calc(9vw - var(--p) * 5vw); /* folds bunch up as the drape gathers */
-  position: absolute;
-  inset: 0;
-  background:
-    /* soft light from above */
-    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(243, 220, 155, 0.1), transparent 60%),
-    /* folds: highlight / shadow bands */
-    repeating-linear-gradient(
-      90deg,
-      rgba(5, 11, 31, 0.45) 0,
-      rgba(28, 49, 112, 0.1) calc(var(--fold) * 0.3),
-      rgba(238, 241, 251, 0.07) calc(var(--fold) * 0.5),
-      rgba(28, 49, 112, 0.1) calc(var(--fold) * 0.7),
-      rgba(5, 11, 31, 0.45) var(--fold)
-    ),
-    /* opaque base */
-    linear-gradient(180deg, var(--blue-800) 0%, var(--blue-900) 55%, var(--blue-950) 100%);
-}
-
-/* Fold pattern anchored to the outer edge so it gathers toward the wings. */
-.drape--right .drape__fabric,
-.drape--right::after {
-  transform: scaleX(-1);
-}
-
-/* Fold shadows above the stars, so the glitter dims in the creases of the cloth. */
-.drape::after {
-  --fold: calc(9vw - var(--p) * 5vw);
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(5, 11, 31, 0.55) 0,
-    rgba(5, 11, 31, 0) calc(var(--fold) * 0.35),
-    rgba(5, 11, 31, 0) calc(var(--fold) * 0.65),
-    rgba(5, 11, 31, 0.55) var(--fold)
-  );
-  pointer-events: none;
-}
-
 .drape__stars {
   position: absolute;
   inset: 0;

@@ -11,6 +11,8 @@
  * both drapes when they are closed.
  */
 
+import { renderFabric } from './fabric.js';
+
 const COLORS = {
   white: [255, 255, 255],
   ice: [214, 226, 255],
@@ -172,13 +174,23 @@ class SkyCanvas {
     }
   }
 
-  /** Static layer: nebula haze, Milky Way glow and fine dust, rendered once. */
+  /** Static layer: fabric, nebula haze, Milky Way glow and fine dust, rendered once. */
   renderStatic() {
+    const fabric = renderFabric({
+      width: this.width,
+      height: this.height,
+      offsetX: this.offsetX,
+      vw: this.vw,
+      mirror: this.canvas.parentElement.classList.contains('drape--right'),
+    });
+    this.shadowLayer = fabric.shadow;
+
     const layer = document.createElement('canvas');
     layer.width = this.canvas.width;
     layer.height = this.canvas.height;
     const g = layer.getContext('2d');
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.drawImage(fabric.base, 0, 0, this.width, this.height);
     g.globalCompositeOperation = 'lighter';
 
     // Milky Way glow: soft blobs along the band.
@@ -249,6 +261,12 @@ class SkyCanvas {
       ctx.arc(s.x, s.y, s.r * 0.6, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Crease shadows over the stars, so they read as part of the cloth.
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(this.shadowLayer, 0, 0, this.width, this.height);
+    ctx.globalCompositeOperation = 'lighter';
 
     // Glitter flashes: a sharp peak of a slow sine gives brief sparkles.
     for (const g of this.glitter) {
