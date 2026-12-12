@@ -215,19 +215,13 @@ class SkyCanvas {
     g.drawImage(fabric.base, 0, 0, this.width, this.height);
     g.globalCompositeOperation = 'lighter';
 
-    // Milky Way glow: soft blobs along the band.
-    const blobs = 40;
+    // Milky Way glow: soft blobs along the band, shared by both drapes
+    // (viewport coordinates) so the glow continues across the centre seam.
     const glowAlpha = 0.08 * Math.min(1, Math.max(0.5, this.vw / 1000));
-    for (let i = 0; i < blobs; i++) {
-      const t = i / (blobs - 1);
-      const gx = t * this.vw + rand(-40, 40);
-      const gy = this.vh * (0.95 - 0.9 * t) + rand(-60, 60);
+    for (const { gx, gy, r, tint } of this.milkyWay) {
       const x = gx - this.offsetX;
-      if (x < -300 || x > this.width + 300) continue;
-      // Scaled to the screen so narrow phones don't wash out with overlapping glow.
-      const r = rand(0.1, 0.22) * Math.min(this.vw, this.vh) + 20;
+      if (x + r < 0 || x - r > this.width) continue;
       const grad = g.createRadialGradient(x, gy, 0, x, gy, r);
-      const tint = Math.random() < 0.3 ? COLORS.gold : COLORS.ice;
       grad.addColorStop(0, rgba(tint, glowAlpha));
       grad.addColorStop(1, rgba(tint, 0));
       g.fillStyle = grad;
@@ -236,9 +230,11 @@ class SkyCanvas {
 
     // A couple of faint nebula clouds per panel.
     for (let i = 0; i < 2; i++) {
-      const x = rand(0, this.width);
+      const r = rand(0.35, 0.6) * this.width;
+      // Keep each cloud clear of the inner edge so it isn't cut off at the centre seam.
+      const edge = this.isRight ? this.vw * 0.01 : this.width - this.vw * 0.01;
+      const x = this.isRight ? rand(edge + r, this.width) : rand(0, edge - r);
       const y = rand(0, this.height);
-      const r = rand(160, 320);
       const grad = g.createRadialGradient(x, y, 0, x, y, r);
       const tint = i === 0 ? [90, 110, 200] : COLORS.deepGold;
       grad.addColorStop(0, rgba(tint, 0.05));
@@ -421,14 +417,18 @@ class SkyCanvas {
     }
   }
 
-  /** Gold trim following the leading edge. */
+  /** Thin gold trim along the leading edge, shown only once the drapes part. */
   drawEdgeTrim() {
     const { ctx } = this;
-    const inward = this.isRight ? 1.5 : -1.5;
+    // Fades in over the first few percent of opening; invisible when closed.
+    const reveal = Math.min(1, Math.max(0, Math.max(this.qTop, this.qBot) * 12));
+    if (reveal <= 0) return;
+    const inward = this.isRight ? 0.75 : -0.75;
     ctx.save();
+    ctx.globalAlpha = reveal;
     ctx.lineJoin = 'round';
-    ctx.shadowColor = 'rgba(212, 175, 55, 0.65)';
-    ctx.shadowBlur = 10;
+    ctx.shadowColor = 'rgba(212, 175, 55, 0.5)';
+    ctx.shadowBlur = 5;
     const grad = ctx.createLinearGradient(0, 0, 0, this.height);
     grad.addColorStop(0, '#f3dc9b');
     grad.addColorStop(0.25, '#d4af37');
@@ -437,7 +437,7 @@ class SkyCanvas {
     grad.addColorStop(1, '#f3dc9b');
     ctx.beginPath();
     this.edgePath(ctx, inward);
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 1.25;
     ctx.strokeStyle = grad;
     ctx.stroke();
     ctx.restore();
@@ -564,6 +564,21 @@ class SkyCanvas {
   }
 }
 
+/** Glow blobs along a diagonal band across the whole viewport. */
+function makeMilkyWay(vw, vh) {
+  const blobs = 40;
+  return Array.from({ length: blobs }, (_, i) => {
+    const t = i / (blobs - 1);
+    return {
+      gx: t * vw + rand(-40, 40),
+      gy: vh * (0.95 - 0.9 * t) + rand(-60, 60),
+      // Scaled to the screen so narrow phones don't wash out with overlapping glow.
+      r: rand(0.1, 0.22) * Math.min(vw, vh) + 20,
+      tint: Math.random() < 0.3 ? COLORS.gold : COLORS.ice,
+    };
+  });
+}
+
 /**
  * @param {HTMLCanvasElement[]} canvases
  * @returns {{ setProgress(progress: number): void }}
@@ -647,7 +662,11 @@ export function initStarfield(canvases) {
   function resizeAll() {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
-    for (const sky of skies) sky.resize(vw, vh);
+    const milkyWay = makeMilkyWay(vw, vh);
+    for (const sky of skies) {
+      sky.milkyWay = milkyWay;
+      sky.resize(vw, vh);
+    }
     drawAll(performance.now());
     sync();
   }
