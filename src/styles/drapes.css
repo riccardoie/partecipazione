@@ -86,8 +86,25 @@
 }
 
 /* Fold pattern anchored to the outer edge so it gathers toward the wings. */
-.drape--right .drape__fabric {
+.drape--right .drape__fabric,
+.drape--right::after {
   transform: scaleX(-1);
+}
+
+/* Fold shadows above the stars, so the glitter dims in the creases of the cloth. */
+.drape::after {
+  --fold: calc(9vw - var(--p) * 5vw);
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(5, 11, 31, 0.55) 0,
+    rgba(5, 11, 31, 0) calc(var(--fold) * 0.35),
+    rgba(5, 11, 31, 0) calc(var(--fold) * 0.65),
+    rgba(5, 11, 31, 0.55) var(--fold)
+  );
+  pointer-events: none;
 }
 
 .drape__stars {
@@ -101,6 +118,7 @@
 /* Gold trim along the inner (meeting) edge. */
 .drape__trim {
   position: absolute;
+  z-index: 1;
   top: 0;
   bottom: 0;
   width: 4px;

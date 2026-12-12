@@ -7,6 +7,10 @@ import './styles/base.css';
 import './styles/drapes.css';
 
 import { initDrapes } from './js/drapes.js';
+import { initStarfield } from './js/starfield.js';
 
 const stage = document.getElementById('stage');
-initDrapes(stage);
+const starfield = initStarfield([...stage.querySelectorAll('.drape__stars')]);
+
+// Stop animating the sky once the drapes are fully open.
+initDrapes(stage, (p) => starfield.setActive(p < 1));
