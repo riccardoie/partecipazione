@@ -5,10 +5,12 @@ import '@fontsource/great-vibes/400.css';
 
 import './styles/base.css';
 import './styles/drapes.css';
+import './styles/reveal.css';
 
 import { couple } from './config.js';
 import { applyTranslations, detectLanguage } from './js/i18n.js';
 import { initDrapes } from './js/drapes.js';
+import { initReveal } from './js/shootingStar.js';
 import { initStarfield } from './js/starfield.js';
 
 applyTranslations(detectLanguage());
@@ -20,5 +22,14 @@ for (const el of document.querySelectorAll('[data-couple]')) {
 const stage = document.getElementById('stage');
 const starfield = initStarfield([...stage.querySelectorAll('.drape__stars')]);
 
-// Scroll draws the drapes aside; the sky stops animating once they are fully open.
-initDrapes(stage, (p) => starfield.setProgress(p));
+const reveal = initReveal({
+  canvas: document.getElementById('reveal-canvas'),
+  names: document.getElementById('names'),
+  hero: document.getElementById('hero'),
+});
+
+// Scroll draws the drapes aside; near the end a shooting star writes the names.
+initDrapes(stage, (p) => {
+  starfield.setProgress(p);
+  reveal.setProgress(p);
+});
