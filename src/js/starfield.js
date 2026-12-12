@@ -93,7 +93,10 @@ class SkyCanvas {
     // The hem trails the rod, so the leading edge curves while moving.
     this.qTop = 0;
     this.qBot = 0;
-    this.isRight = canvas.parentElement.classList.contains('drape--right');
+    this.host = canvas.parentElement;
+    this.isRight = this.host.classList.contains('drape--right');
+    this.slices = [];
+    this.gathering = false;
   }
 
   resize(viewportWidth, viewportHeight) {
@@ -214,6 +217,7 @@ class SkyCanvas {
       return fabric.crease[cy * fabric.width + cx];
     };
     for (const s of this.stars) s.crease = creaseAt(s.x, s.y);
+    this.foldCuts = fabric.cuts;
 
     const layer = document.createElement('canvas');
     layer.width = this.canvas.width;
@@ -266,12 +270,7 @@ class SkyCanvas {
     this.staticLayer = layer;
     this.renderDistantStars();
 
-    // Off-screen canvas where the cloth layers are combined before being gathered.
-    this.composite = document.createElement('canvas');
-    this.composite.width = this.canvas.width;
-    this.composite.height = this.canvas.height;
-    this.compositeCtx = this.composite.getContext('2d');
-    this.compositeAt = -Infinity;
+    this.buildSlices();
   }
 
   /**
@@ -314,161 +313,186 @@ class SkyCanvas {
   }
 
   /**
-   * Per-row layout of the gathered cloth. Each strip of cloth is squeezed
-   * toward the outer edge (folds bunch up), then the gathered stack slides
-   * off-screen at the very end.
+   * Cut the drape into vertical slices along its fold creases. While the
+   * drape opens, the slices are only moved with CSS transforms (slide,
+   * skew, overlap), which the browser composites on the GPU: nothing is
+   * redrawn during the scroll.
    */
-  layoutRows() {
-    const { width: W, height: H } = this;
-    const strip = 4;
-    const rows = Math.ceil(H / strip);
-    if (!this.rowScale || this.rowScale.length !== rows) {
-      this.rowScale = new Float32Array(rows);
-      this.rowShift = new Float32Array(rows);
-    }
-    // Source x of the inner edge: the cloth ends where its gold trim is.
+  buildSlices() {
+    this.host.querySelector('.drape__slices')?.remove();
+    const W = this.width;
     this.edgeSrc = this.isRight ? this.vw * 0.01 : W - this.vw * 0.01;
-    const clothWidth = this.isRight ? W - this.edgeSrc : this.edgeSrc;
+    const start = this.isRight ? this.edgeSrc : 0;
+    const end = this.isRight ? W : this.edgeSrc;
+    this.clothWidth = end - start;
 
-    const GATHER_END = 0.8; // portion of progress spent gathering
-    const STACK = 0.17; // gathered stack width as a fraction of the cloth
-    let flat = true;
-    for (let i = 0; i < rows; i++) {
-      const yn = Math.min(1, (i + 0.5) / rows);
-      const q = Math.min(1, Math.max(-0.04, this.qTop + (this.qBot - this.qTop) * Math.pow(yn, 1.4)));
+    // Boundaries at creases, keeping slices between MIN and MAX wide.
+    const MIN = Math.max(24, this.clothWidth * 0.05);
+    const MAX = Math.max(70, this.clothWidth * 0.14);
+    const bounds = [start];
+    for (const c of this.foldCuts) {
+      if (c - bounds[bounds.length - 1] >= MIN && end - c >= MIN) bounds.push(c);
+    }
+    bounds.push(end);
+    const split = [bounds[0]];
+    for (let i = 1; i < bounds.length; i++) {
+      const a = split[split.length - 1];
+      const n = Math.ceil((bounds[i] - a) / MAX);
+      for (let k = 1; k <= n; k++) split.push(a + ((bounds[i] - a) * k) / n);
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'drape__slices';
+    this.slices = [];
+    this.maxSliceWidth = 0;
+    // Inner slices stack on top of outer ones, so they go later in the DOM.
+    const order = [...Array(split.length - 1).keys()];
+    if (this.isRight) order.reverse();
+    for (const i of order) {
+      const a = split[i];
+      const b = split[i + 1];
+      const el = document.createElement('div');
+      el.className = 'drape__slice';
+      el.style.left = `${a - 1}px`;
+      el.style.width = `${b - a + 2}px`; // 1px overlap each side hides seams
+      el.style.transformOrigin = this.isRight ? '100% 0' : '0 0';
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round((b - a + 2) * this.dpr);
+      canvas.height = this.canvas.height;
+      const fold = document.createElement('div');
+      fold.className = 'drape__fold';
+      el.append(canvas, fold);
+      wrap.append(el);
+      this.slices.push({ el, canvas, ctx: canvas.getContext('2d'), fold, a, b, last: '' });
+      this.maxSliceWidth = Math.max(this.maxSliceWidth, b - a);
+    }
+
+    // Gold trim and its cast shadow ride on the innermost slice.
+    const inner = this.slices[this.slices.length - 1];
+    this.trim = document.createElement('div');
+    this.trim.className = 'drape__trim';
+    this.edgeShadow = document.createElement('div');
+    this.edgeShadow.className = 'drape__edge-shadow';
+    inner.el.append(this.edgeShadow, this.trim);
+
+    this.host.append(wrap);
+    this.gathering = false;
+    this.host.classList.remove('is-gathering');
+  }
+
+  /** Copy the current flat frame into the slice canvases. */
+  copyToSlices() {
+    const dpr = this.dpr;
+    for (const s of this.slices) {
+      s.ctx.clearRect(0, 0, s.canvas.width, s.canvas.height);
+      s.ctx.drawImage(this.canvas, Math.round((s.a - 1) * dpr), 0, s.canvas.width, s.canvas.height, 0, 0, s.canvas.width, s.canvas.height);
+    }
+  }
+
+  /** Switch between the single flat canvas (closed) and the slices (opening). */
+  setGathering(on) {
+    if (on === this.gathering) return;
+    this.gathering = on;
+    if (on) this.copyToSlices();
+    this.host.classList.toggle('is-gathering', on);
+  }
+
+  /**
+   * Position the slices for the current opening progress. The rod (top)
+   * follows qTop and the hem (bottom) qBot, so each slice is skewed and the
+   * leading edge trails while moving. Folds keep a minimum width and overlap
+   * as they bunch toward the outer edge, then the stack slides off-screen.
+   */
+  layout() {
+    const GATHER_END = 0.8;
+    const STACK = 0.17;
+    const MIN_SX = 0.45;
+    const { width: W, height: H } = this;
+
+    const at = (q) => {
       const g = Math.min(1, Math.max(0, q / GATHER_END));
       const gathered = g * g * (3 - 2 * g);
       const scale = 1 - (1 - STACK) * gathered + Math.min(0, q) * 0.5;
       const slideT = Math.min(1, Math.max(0, (q - GATHER_END) / (1 - GATHER_END)));
-      this.rowScale[i] = scale;
-      this.rowShift[i] = slideT * slideT * (clothWidth * scale + 30);
-      if (scale !== 1 || this.rowShift[i] !== 0) flat = false;
+      const shift = slideT * slideT * (this.clothWidth * scale + this.maxSliceWidth * MIN_SX + 40);
+      return { scale, shift, gathered };
+    };
+    const top = at(this.qTop);
+    const bot = at(this.qBot);
+    const X = (x, m) => (this.isRight ? W - (W - x) * m.scale + m.shift : x * m.scale - m.shift);
+    const sx = Math.max(MIN_SX, top.scale);
+    const foldOpacity = (top.gathered * 0.85).toFixed(3);
+
+    for (const s of this.slices) {
+      const anchor = this.isRight ? s.b + 1 : s.a - 1;
+      const xt = X(anchor, top);
+      const xb = X(anchor, bot);
+      const skew = Math.atan2(xb - xt, H);
+      const t = `translate3d(${(xt - anchor).toFixed(2)}px,0,0) skewX(${skew.toFixed(4)}rad) scaleX(${sx.toFixed(4)})`;
+      if (t !== s.last) {
+        s.el.style.transform = t;
+        s.last = t;
+      }
+      s.fold.style.opacity = foldOpacity;
     }
-    this.flat = flat; // drapes fully closed: layers can be drawn in one call
-    this.strip = strip;
-    this.rows = rows;
+
+    const lead = Math.max(this.qTop, this.qBot);
+    this.trim.style.opacity = Math.min(1, Math.max(0, lead * 12)).toFixed(3);
+    this.edgeShadow.style.opacity = Math.min(1, Math.max(0, lead * 4)).toFixed(3);
   }
 
-  /** Map an x in flat (un-gathered) cloth to the canvas, for row at y. */
-  mapX(x, y) {
-    const i = Math.min(this.rows - 1, Math.max(0, Math.floor(y / this.strip)));
-    const sc = this.rowScale[i];
-    const sh = this.rowShift[i];
-    return this.isRight ? this.width - (this.width - x) * sc + sh : x * sc - sh;
-  }
-
-  /** Path along the leading (inner) edge of the cloth, top to bottom. */
-  edgePath(ctx, dx = 0, connect = false) {
-    for (let i = 0; i <= this.rows; i++) {
-      const y = Math.min(this.height, i * this.strip);
-      const x = this.mapX(this.edgeSrc, y) + dx;
-      if (i === 0 && !connect) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-  }
-
+  /** Render one flat (un-gathered) frame of the cloth and sky. */
   draw(now) {
-    const { ctx, width: W, height: H } = this;
-    this.layoutRows();
-    ctx.clearRect(0, 0, W, H);
+    const { ctx, sprites } = this;
+    const t = now / 1000;
+    ctx.clearRect(0, 0, this.width, this.height);
+    this.drawClothLayers(ctx, t);
+    ctx.globalCompositeOperation = 'lighter';
 
-    const motion = Math.min(1, Math.max(this.qTop, this.qBot) * 4);
-    const out = this.isRight ? -1 : 1; // direction from cloth toward the opening
-
-    // Soft shadow the leading edge casts on the page.
-    if (motion > 0) {
-      ctx.save();
+    // Twinkling stars, dimmed inside the folds as if the crease shadow lay over them.
+    for (const s of this.stars) {
+      const twinkle = Math.max(0, Math.min(1, s.base + Math.sin(t * s.speed + s.phase) * s.amp));
+      const a = twinkle * (1 - s.crease);
+      if (a < 0.02) continue;
+      if (s.glow) {
+        const sprite = s.color === COLORS.gold || s.color === COLORS.deepGold ? sprites.glowGold : sprites.glowWhite;
+        const d = s.r * 7;
+        ctx.globalAlpha = a * 0.9;
+        ctx.drawImage(sprite, s.x - d / 2, s.y - d / 2, d, d);
+      }
+      ctx.globalAlpha = a;
+      ctx.fillStyle = rgba(s.color, 1);
       ctx.beginPath();
-      this.edgePath(ctx, out * 6);
-      ctx.lineWidth = 16;
-      ctx.strokeStyle = `rgba(2, 5, 16, ${0.35 * motion})`;
-      ctx.stroke();
-      ctx.restore();
+      ctx.arc(s.x, s.y, s.r * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (s.flare) {
+        const f = s.r * 9;
+        ctx.globalAlpha = a * 0.55;
+        const flare = s.color === COLORS.gold || s.color === COLORS.deepGold ? sprites.flareGold : sprites.flareWhite;
+        ctx.drawImage(flare, s.x - f / 2, s.y - f / 2, f, f);
+      }
     }
 
-    // Clip to the cloth: from the outer edge to the curved leading edge.
-    ctx.save();
-    ctx.beginPath();
-    const outerX = this.isRight ? W + 2 : -2;
-    ctx.moveTo(outerX, -2);
-    this.edgePath(ctx, 0, true);
-    ctx.lineTo(this.mapX(this.edgeSrc, H), H + 2);
-    ctx.lineTo(outerX, H + 2);
-    ctx.closePath();
-    ctx.clip();
-
-    this.drawCloth(now);
-    ctx.restore();
-
-    this.drawEdgeTrim();
-  }
-
-  /** Draw a full-height layer squeezed row by row into the gathered shape. */
-  drawGathered(layer, layerScale, overlap = 0) {
-    const { ctx, width: W, strip } = this;
-    const srcStart = this.isRight ? this.edgeSrc : 0;
-    const srcWidth = this.isRight ? W - this.edgeSrc : this.edgeSrc;
-    if (this.flat) {
-      ctx.drawImage(layer, srcStart * layerScale, 0, srcWidth * layerScale, layer.height, srcStart, 0, srcWidth, this.height);
-      return;
+    // Glitter flashes: a sharp peak of a slow sine gives brief sparkles.
+    for (const g of this.glitter) {
+      const wave = Math.sin(t * g.speed + g.phase);
+      if (wave <= 0.7) continue;
+      const flash = Math.pow(wave, g.sharp);
+      if (flash < 0.02) continue;
+      const size = g.size * (0.5 + flash * 0.8);
+      ctx.globalAlpha = flash;
+      ctx.drawImage(g.gold ? sprites.flareGold : sprites.flareWhite, g.x - size / 2, g.y - size / 2, size, size);
     }
-    for (let i = 0; i < this.rows; i++) {
-      const y = i * strip;
-      const destW = srcWidth * this.rowScale[i];
-      if (destW < 0.5) continue;
-      const destX = this.isRight ? W - destW + this.rowShift[i] : -this.rowShift[i];
-      if (destX > W || destX + destW < 0) continue;
-      ctx.drawImage(
-        layer,
-        srcStart * layerScale,
-        y * layerScale,
-        srcWidth * layerScale,
-        strip * layerScale,
-        destX,
-        y,
-        destW,
-        strip + overlap,
-      );
-    }
+
+    // Shooting stars only while the drapes are closed.
+    if (!this.gathering || this.meteor) this.drawMeteor(now);
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   }
 
-  /** Thin gold trim along the leading edge, shown only once the drapes part. */
-  drawEdgeTrim() {
-    const { ctx } = this;
-    // Fades in over the first few percent of opening; invisible when closed.
-    const reveal = Math.min(1, Math.max(0, Math.max(this.qTop, this.qBot) * 12));
-    if (reveal <= 0) return;
-    const inward = this.isRight ? 0.75 : -0.75;
-    ctx.save();
-    ctx.globalAlpha = reveal;
-    ctx.lineJoin = 'round';
-
-    // Soft glow as a wide faint stroke (shadowBlur is very slow in Safari).
-    ctx.beginPath();
-    this.edgePath(ctx, inward);
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.18)';
-    ctx.stroke();
-
-    const grad = ctx.createLinearGradient(0, 0, 0, this.height);
-    grad.addColorStop(0, '#f3dc9b');
-    grad.addColorStop(0.25, '#d4af37');
-    grad.addColorStop(0.5, '#a8862a');
-    grad.addColorStop(0.75, '#d4af37');
-    grad.addColorStop(1, '#f3dc9b');
-    ctx.beginPath();
-    this.edgePath(ctx, inward);
-    ctx.lineWidth = 1.25;
-    ctx.strokeStyle = grad;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  /**
-   * Fabric, distant stars and crease shadows, drawn flat (un-gathered) into
-   * the given context at canvas size.
-   */
-  drawClothLayers(c, t, bunch) {
+  /** Fabric, distant stars and crease shadows, drawn flat at canvas size. */
+  drawClothLayers(c, t) {
     const W = this.width;
     const H = this.height;
     c.globalCompositeOperation = 'source-over';
@@ -482,84 +506,9 @@ class SkyCanvas {
       c.drawImage(d.canvas, 0, 0, W, H);
     }
 
-    // Crease shadows; they deepen as the cloth bunches up.
     c.globalCompositeOperation = 'source-over';
     c.globalAlpha = 1;
     c.drawImage(this.shadowLayer, 0, 0, W, H);
-    if (bunch > 0.01) {
-      c.globalAlpha = bunch * 0.8;
-      c.drawImage(this.shadowLayer, 0, 0, W, H);
-    }
-    c.globalAlpha = 1;
-  }
-
-  drawCloth(now) {
-    const { ctx, sprites } = this;
-    const t = now / 1000;
-    const bunch = Math.min(1, Math.max(0, (this.qTop + this.qBot) / 2 / 0.8));
-
-    if (this.flat) {
-      // Closed: draw the layers straight onto the canvas.
-      this.drawClothLayers(ctx, t, bunch);
-    } else {
-      // Moving: combine the layers once, then gather the result in a single
-      // row-by-row pass. The combined image is refreshed only every ~120ms or
-      // when the bunching changes noticeably; the distant shimmer is slow.
-      if (now - this.compositeAt > 120 || Math.abs(bunch - this.compositeBunch) > 0.03) {
-        const c = this.compositeCtx;
-        c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-        this.drawClothLayers(c, t, bunch);
-        this.compositeAt = now;
-        this.compositeBunch = bunch;
-      }
-      this.drawGathered(this.composite, this.dpr, 0.75);
-    }
-    ctx.globalCompositeOperation = 'lighter';
-
-    // Twinkling stars, carried along by the cloth but keeping their shape.
-    for (const s of this.stars) {
-      const sx = this.mapX(s.x, s.y);
-      if (sx < -10 || sx > this.width + 10) continue;
-      const twinkle = Math.max(0, Math.min(1, s.base + Math.sin(t * s.speed + s.phase) * s.amp));
-      // Dimmed inside the folds, as if the crease shadow lay over the star.
-      const a = twinkle * (1 - s.crease) * (1 - bunch * 0.8 * s.crease);
-      if (a < 0.02) continue;
-      if (s.glow) {
-        const sprite = s.color === COLORS.gold || s.color === COLORS.deepGold ? sprites.glowGold : sprites.glowWhite;
-        const d = s.r * 7;
-        ctx.globalAlpha = a * 0.9;
-        ctx.drawImage(sprite, sx - d / 2, s.y - d / 2, d, d);
-      }
-      ctx.globalAlpha = a;
-      ctx.fillStyle = rgba(s.color, 1);
-      ctx.beginPath();
-      ctx.arc(sx, s.y, s.r * 0.6, 0, Math.PI * 2);
-      ctx.fill();
-      if (s.flare) {
-        const f = s.r * 9;
-        ctx.globalAlpha = a * 0.55;
-        const flare = s.color === COLORS.gold || s.color === COLORS.deepGold ? sprites.flareGold : sprites.flareWhite;
-        ctx.drawImage(flare, sx - f / 2, s.y - f / 2, f, f);
-      }
-    }
-
-    // Glitter flashes: a sharp peak of a slow sine gives brief sparkles.
-    for (const g of this.glitter) {
-      const wave = Math.sin(t * g.speed + g.phase);
-      if (wave <= 0.7) continue;
-      const flash = Math.pow(wave, g.sharp);
-      if (flash < 0.02) continue;
-      const gx = this.mapX(g.x, g.y);
-      const size = g.size * (0.5 + flash * 0.8);
-      ctx.globalAlpha = flash;
-      ctx.drawImage(g.gold ? sprites.flareGold : sprites.flareWhite, gx - size / 2, g.y - size / 2, size, size);
-    }
-
-    // Shooting stars only while the drapes are closed.
-    if (this.qTop < 0.02 || this.meteor) this.drawMeteor(now);
-
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
   }
 
   drawMeteor(now) {
@@ -650,6 +599,7 @@ export function initStarfield(canvases) {
   const motion = { target: 0, top: 0, topV: 0, bot: 0, botV: 0 };
   let rafId = 0;
   let lastTime = 0;
+  let lastDraw = 0;
 
   function stepSprings(dt) {
     const m = motion;
@@ -672,17 +622,32 @@ export function initStarfield(canvases) {
     motion.topV = motion.botV = 0;
   }
 
-  function drawAll(now) {
+  const isClosed = () => motion.top <= 0 && motion.bot <= 0 && settled();
+  const fullyOpen = () => motion.target >= 1 && settled();
+
+  /**
+   * Apply the current motion. Closed: twinkle on the single flat canvas.
+   * Moving: only slice transforms change (no canvas drawing). Hanging
+   * still part-open: twinkle, copied into the slices at a gentler rate.
+   */
+  function render(now, { still, force = false }) {
+    const closed = isClosed();
     for (const sky of skies) {
       sky.qTop = motion.top;
       sky.qBot = motion.bot;
-      sky.draw(now);
+      sky.setGathering(!closed);
+      if (!closed) sky.layout();
+    }
+    const interval = closed ? 30 : 50;
+    if (force || (still && now - lastDraw > interval)) {
+      for (const sky of skies) {
+        sky.draw(now);
+        if (!closed) sky.copyToSlices();
+      }
+      lastDraw = now;
     }
   }
 
-  const fullyOpen = () => motion.target >= 1 && settled();
-
-  let lastDraw = 0;
   const frame = (now) => {
     const dt = Math.min(0.05, (now - (lastTime || now)) / 1000);
     lastTime = now;
@@ -690,12 +655,7 @@ export function initStarfield(canvases) {
     for (let i = 0; i < 4; i++) stepSprings(dt / 4);
     const still = settled();
     if (still) snap();
-    // While the drapes hang still only the twinkle changes: 30fps is plenty
-    // and halves the work (and battery) on phones.
-    if (!still || now - lastDraw > 30) {
-      drawAll(now);
-      lastDraw = now;
-    }
+    render(now, { still });
     if (fullyOpen()) {
       rafId = 0;
       return;
@@ -712,7 +672,7 @@ export function initStarfield(canvases) {
       cancelAnimationFrame(rafId);
       rafId = 0;
       if (reduceMotion.matches) snap();
-      drawAll(performance.now());
+      render(performance.now(), { still: true, force: true });
     }
   }
 
@@ -724,7 +684,7 @@ export function initStarfield(canvases) {
       sky.milkyWay = milkyWay;
       sky.resize(vw, vh);
     }
-    drawAll(performance.now());
+    render(performance.now(), { still: true, force: true });
     sync();
   }
 

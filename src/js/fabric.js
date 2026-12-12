@@ -132,7 +132,16 @@ export function renderFabric({ width, height, offsetX, vw, mirror }) {
   const crease = new Float32Array(w * h);
   for (let i = 0; i < crease.length; i++) crease[i] = s[i * 4 + 3] / 255;
 
-  return { base: toCanvas(base), shadow: toCanvas(shadow), crease, width: w, height: h };
+  // Crease lines (deepest point of each fold at the rod), in drape x. The
+  // drape is cut into slices along these so it can gather fold by fold.
+  const cuts = [];
+  for (let u = 1; u < w; u++) {
+    const i = u + margin;
+    if (profile[i] < profile[i - 1] && profile[i] <= profile[i + 1]) cuts.push(mirror ? w - u : u);
+  }
+  cuts.sort((x, y) => x - y);
+
+  return { base: toCanvas(base), shadow: toCanvas(shadow), crease, cuts, width: w, height: h };
 }
 
 function toCanvas(imageData) {

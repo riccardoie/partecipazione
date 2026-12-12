@@ -63,6 +63,95 @@
   display: block;
 }
 
+/*
+ * While opening, the flat canvas is swapped for slices cut along the folds.
+ * JS only changes their transform/opacity, which the GPU composites without
+ * repainting, so scrolling stays smooth on phones.
+ */
+.drape__slices {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.drape.is-gathering .drape__slices {
+  visibility: visible;
+}
+
+.drape.is-gathering .drape__stars {
+  visibility: hidden;
+}
+
+.drape__slice {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.drape__slice canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Shading that deepens the creases between folds as they bunch together. */
+.drape__fold {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 7, 22, 0.75) 0%,
+    rgba(3, 7, 22, 0) 30%,
+    rgba(3, 7, 22, 0) 62%,
+    rgba(3, 7, 22, 0.6) 100%
+  );
+  will-change: opacity;
+}
+
+/* Thin gold trim on the leading edge, faded in as the drapes part. */
+.drape__trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  opacity: 0;
+  background: linear-gradient(180deg, #f3dc9b 0%, #d4af37 25%, #a8862a 50%, #d4af37 75%, #f3dc9b 100%);
+  box-shadow: 0 0 4px rgba(212, 175, 55, 0.45);
+  will-change: opacity;
+}
+
+/* Soft shadow the leading edge casts on the page. */
+.drape__edge-shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.drape--left .drape__trim {
+  right: 1px;
+}
+
+.drape--left .drape__edge-shadow {
+  left: 100%;
+  background: linear-gradient(90deg, rgba(2, 5, 16, 0.4), transparent);
+}
+
+.drape--right .drape__trim {
+  left: 1px;
+}
+
+.drape--right .drape__edge-shadow {
+  right: 100%;
+  background: linear-gradient(270deg, rgba(2, 5, 16, 0.4), transparent);
+}
+
 /* ---------- Scroll hint ---------- */
 
 .scroll-hint {
