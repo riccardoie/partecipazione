@@ -88,7 +88,7 @@ class SkyCanvas {
     this.stars = [];
     this.glitter = [];
     this.meteor = null;
-    this.nextMeteorAt = performance.now() + rand(2500, 7000);
+    this.nextMeteorAt = performance.now() + rand(1500, 4000);
     // Opening progress at the top (rod) and bottom (hem) of the cloth.
     // The hem trails the rod, so the leading edge curves while moving.
     this.qTop = 0;
@@ -128,8 +128,8 @@ class SkyCanvas {
 
   generate() {
     const area = this.width * this.height;
-    const starCount = Math.round(area / 1500);
-    const glitterCount = Math.round(area / 14000);
+    const starCount = Math.round(area / 700);
+    const glitterCount = Math.round(area / 6000);
 
     const starColor = () =>
       pick([
@@ -138,6 +138,20 @@ class SkyCanvas {
         [COLORS.gold, 0.2],
         [COLORS.deepGold, 0.05],
       ]);
+
+    const makeStar = (x, y, size) => ({
+      x,
+      y,
+      r: 0.4 + size * 1.9,
+      base: rand(0.4, 0.9),
+      amp: rand(0.15, 0.5),
+      speed: rand(0.6, 2.4),
+      phase: rand(0, Math.PI * 2),
+      color: starColor(),
+      glow: size > 0.3,
+      // The brightest stars carry a small permanent four-point sparkle.
+      flare: size > 0.75,
+    });
 
     this.stars = [];
     for (let i = 0; i < starCount; i++) {
@@ -150,18 +164,21 @@ class SkyCanvas {
         tries++;
       } while (tries < 3 && Math.random() > 0.35 + this.bandWeight(x + this.offsetX, y) * 0.65);
 
-      const size = Math.pow(Math.random(), 3); // mostly small, a few big
-      this.stars.push({
-        x,
-        y,
-        r: 0.4 + size * 1.8,
-        base: rand(0.35, 0.85),
-        amp: rand(0.15, 0.5),
-        speed: rand(0.6, 2.4),
-        phase: rand(0, Math.PI * 2),
-        color: starColor(),
-        glow: size > 0.35,
-      });
+      this.stars.push(makeStar(x, y, Math.pow(Math.random(), 3))); // mostly small, a few big
+    }
+
+    // A few tight clusters, like the Pleiades scattered across the cloth.
+    const clusters = Math.max(1, Math.round(area / 120000));
+    for (let c = 0; c < clusters; c++) {
+      const cx = Math.random() * this.width;
+      const cy = Math.random() * this.height;
+      const spread = rand(18, 40);
+      const n = Math.round(rand(7, 14));
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = spread * Math.sqrt(Math.random());
+        this.stars.push(makeStar(cx + Math.cos(a) * d, cy + Math.sin(a) * d, Math.pow(Math.random(), 2) * 0.7));
+      }
     }
 
     this.glitter = [];
@@ -199,17 +216,19 @@ class SkyCanvas {
     g.globalCompositeOperation = 'lighter';
 
     // Milky Way glow: soft blobs along the band.
-    const blobs = 26;
+    const blobs = 40;
+    const glowAlpha = 0.08 * Math.min(1, Math.max(0.5, this.vw / 1000));
     for (let i = 0; i < blobs; i++) {
       const t = i / (blobs - 1);
       const gx = t * this.vw + rand(-40, 40);
       const gy = this.vh * (0.95 - 0.9 * t) + rand(-60, 60);
       const x = gx - this.offsetX;
       if (x < -300 || x > this.width + 300) continue;
-      const r = rand(90, 200);
+      // Scaled to the screen so narrow phones don't wash out with overlapping glow.
+      const r = rand(0.1, 0.22) * Math.min(this.vw, this.vh) + 20;
       const grad = g.createRadialGradient(x, gy, 0, x, gy, r);
       const tint = Math.random() < 0.3 ? COLORS.gold : COLORS.ice;
-      grad.addColorStop(0, rgba(tint, 0.05));
+      grad.addColorStop(0, rgba(tint, glowAlpha));
       grad.addColorStop(1, rgba(tint, 0));
       g.fillStyle = grad;
       g.fillRect(x - r, gy - r, r * 2, r * 2);
@@ -229,13 +248,13 @@ class SkyCanvas {
     }
 
     // Fine dust, denser along the band.
-    const dust = Math.round((this.width * this.height) / 450);
+    const dust = Math.round((this.width * this.height) / 150);
     for (let i = 0; i < dust; i++) {
       const x = Math.random() * this.width;
       const y = Math.random() * this.height;
       const w = this.bandWeight(x + this.offsetX, y);
       if (Math.random() > 0.25 + w * 0.75) continue;
-      g.fillStyle = rgba(Math.random() < 0.2 ? COLORS.gold : COLORS.white, rand(0.08, 0.35) * (0.5 + w));
+      g.fillStyle = rgba(Math.random() < 0.2 ? COLORS.gold : COLORS.white, rand(0.1, 0.45) * (0.5 + w));
       const s = rand(0.3, 0.8);
       g.fillRect(x, y, s, s);
     }
@@ -402,6 +421,12 @@ class SkyCanvas {
       ctx.beginPath();
       ctx.arc(sx, s.y, s.r * 0.6, 0, Math.PI * 2);
       ctx.fill();
+      if (s.flare) {
+        const f = s.r * 9;
+        ctx.globalAlpha = a * 0.55;
+        const flare = s.color === COLORS.gold || s.color === COLORS.deepGold ? sprites.flareGold : sprites.flareWhite;
+        ctx.drawImage(flare, sx - f / 2, s.y - f / 2, f, f);
+      }
     }
 
     // Crease shadows over the stars; the creases deepen as the cloth bunches up.
@@ -455,7 +480,7 @@ class SkyCanvas {
     const age = now - m.start;
     if (age > m.life) {
       this.meteor = null;
-      this.nextMeteorAt = now + rand(4000, 11000);
+      this.nextMeteorAt = now + rand(2500, 7000);
       return;
     }
 
