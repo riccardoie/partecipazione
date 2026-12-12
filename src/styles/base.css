@@ -29,9 +29,15 @@ body {
   padding: 0;
 }
 
+/* Dark page colour so the iPhone status bar / Dynamic Island area and
+   overscroll bounce show deep blue instead of white. */
+html {
+  background-color: var(--blue-950);
+}
+
 body {
   min-height: 100vh;
-  background: radial-gradient(ellipse at top, var(--blue-800) 0%, var(--blue-900) 45%, var(--blue-950) 100%) fixed;
+  background-color: var(--blue-950);
   color: var(--white-soft);
   font-family: var(--font-serif);
   font-size: 1.125rem;

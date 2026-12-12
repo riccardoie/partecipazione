@@ -17,6 +17,9 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  /* Gradient lives here rather than as a fixed body background:
+     background-attachment: fixed repaints on every scroll on phones. */
+  background: radial-gradient(ellipse at top, var(--blue-800) 0%, var(--blue-900) 45%, var(--blue-950) 100%);
 }
 
 .stage__behind {
