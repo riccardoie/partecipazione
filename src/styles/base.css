@@ -61,12 +61,42 @@ body {
   color: var(--gold-400);
 }
 
-.hero__title {
+.hero__names {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.25em;
   font-family: var(--font-script);
   font-weight: 400;
-  font-size: clamp(3rem, 10vw, 6.5rem);
-  line-height: 1.1;
-  color: var(--white);
-  text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
+  font-size: clamp(3.2rem, 13vw, 7.5rem);
+  line-height: 1.15;
+  /* Room for the script's swashes so they aren't clipped. */
+  padding: 0.1em 0.3em;
+}
+
+.hero__name,
+.hero__amp {
+  background: linear-gradient(
+    100deg,
+    var(--gold-600) 0%,
+    var(--gold-300) 30%,
+    var(--white) 45%,
+    var(--gold-400) 60%,
+    var(--gold-500) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.35));
+  /* The gradient is clipped to the box; padding keeps script overhangs visible. */
+  padding: 0 0.2em;
+  margin: 0 -0.2em;
+}
+
+.hero__amp {
+  font-size: 0.7em;
 }
