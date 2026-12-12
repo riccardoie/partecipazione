@@ -7,12 +7,40 @@
     <title>Partecipazione</title>
   </head>
   <body>
+    <section class="stage" id="stage" aria-label="Invito">
+      <div class="stage__viewport">
+        <div class="stage__behind">
+          <section class="hero" id="hero">
+            <p class="hero__eyebrow">Save the date</p>
+            <h1 class="hero__title">Coming soon</h1>
+          </section>
+        </div>
+
+        <div class="drapes" aria-hidden="true">
+          <div class="drape drape--left">
+            <div class="drape__fabric"></div>
+            <canvas class="drape__stars"></canvas>
+            <div class="drape__trim"></div>
+          </div>
+          <div class="drape drape--right">
+            <div class="drape__fabric"></div>
+            <canvas class="drape__stars"></canvas>
+            <div class="drape__trim"></div>
+          </div>
+          <div class="valance"></div>
+        </div>
+
+        <p class="scroll-hint" aria-hidden="true">
+          <span class="scroll-hint__label">Scorri</span>
+          <span class="scroll-hint__arrow"></span>
+        </p>
+      </div>
+    </section>
+
     <main id="app">
-      <section class="hero" id="hero">
-        <p class="hero__eyebrow">Save the date</p>
-        <h1 class="hero__title">Coming soon</h1>
-      </section>
+      <!-- The rest of the invitation goes here. -->
     </main>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
