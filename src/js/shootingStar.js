@@ -96,11 +96,12 @@ export function initReveal({ canvas, names, hero }) {
     const x0 = -0.12 * width;
     const x1 = 1.12 * width;
     const x = x0 + (x1 - x0) * s;
-    // Arches over: rises from the lower left, runs along the names, falls to the lower right.
+    // Rises from the lower left, runs along the names, then leaves through the
+    // right edge with only a gentle dip.
     const cx = box.left + box.width / 2;
     const cy = box.top + box.height * 0.55;
     const d = (x - cx) / (0.55 * width);
-    const y = cy + 0.25 * height * d * d * d * d;
+    const y = d < 0 ? cy + 0.25 * height * d * d * d * d : cy + 0.05 * height * d * d;
     return { x, y };
   }
 
