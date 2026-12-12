@@ -1,7 +1,7 @@
 /*
- * Scroll-driven curtain reveal: the drapes rise from the hem upward.
- * JS sets --p on .stage: 0 = drapes down, 1 = fully raised.
- * The rising itself is drawn on the drape canvases (see starfield.js).
+ * Scroll-driven curtain reveal: the drapes are drawn aside, gathering
+ * toward the wings. JS sets --p on .stage: 0 = closed, 1 = fully open.
+ * The cloth itself is drawn on the drape canvases (see starfield.js).
  */
 
 .stage {
@@ -31,10 +31,6 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.stage.is-open .drapes {
-  visibility: hidden;
 }
 
 /* ---------- Panels ---------- */

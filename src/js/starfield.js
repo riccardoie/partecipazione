@@ -89,8 +89,10 @@ class SkyCanvas {
     this.glitter = [];
     this.meteor = null;
     this.nextMeteorAt = performance.now() + rand(2500, 7000);
-    this.lift = 0; // 0 = curtain down, 1 = fully raised
-    this.cords = []; // lift-cord x positions in viewport px, shared by both drapes
+    // Opening progress at the top (rod) and bottom (hem) of the cloth.
+    // The hem trails the rod, so the leading edge curves while moving.
+    this.qTop = 0;
+    this.qBot = 0;
     this.isRight = canvas.parentElement.classList.contains('drape--right');
   }
 
@@ -110,18 +112,7 @@ class SkyCanvas {
     this.dpr = dpr;
 
     this.generate();
-    this.makeGatherBands();
     this.renderStatic();
-  }
-
-  /** Random spacing, depth and strength for each gather crease. */
-  makeGatherBands() {
-    this.bands = Array.from({ length: 8 }, (_, k) => ({
-      gap: (9 + k * 3) * rand(0.6, 1.5),
-      scale: (1 - (k + 1) / 10) * rand(0.75, 1.1),
-      strength: rand(0.5, 1),
-      width: rand(5, 12),
-    }));
   }
 
   /** Milky Way band: a diagonal line across the viewport. Returns 0..1 closeness. */
@@ -253,168 +244,136 @@ class SkyCanvas {
   }
 
   /**
-   * Hem height (canvas px) at canvas x. Between lift cords the cloth hangs
-   * lower, forming swags that deepen as the curtain rises.
+   * Per-row layout of the gathered cloth. Each strip of cloth is squeezed
+   * toward the outer edge (folds bunch up), then the gathered stack slides
+   * off-screen at the very end.
    */
-  hemAt(x, base, depth) {
-    const gx = x + this.offsetX;
-    const cords = this.cords;
-    let i = 1;
-    while (i < cords.length - 1 && cords[i] < gx) i++;
-    const a = cords[i - 1];
-    const b = cords[i];
-    const f = Math.min(1, Math.max(0, (gx - a) / (b - a)));
-    return base + depth * Math.pow(Math.sin(f * Math.PI), 0.85);
+  layoutRows() {
+    const { width: W, height: H } = this;
+    const strip = 4;
+    const rows = Math.ceil(H / strip);
+    if (!this.rowScale || this.rowScale.length !== rows) {
+      this.rowScale = new Float32Array(rows);
+      this.rowShift = new Float32Array(rows);
+    }
+    // Source x of the inner edge: the cloth ends where its gold trim is.
+    this.edgeSrc = this.isRight ? this.vw * 0.01 : W - this.vw * 0.01;
+    const clothWidth = this.isRight ? W - this.edgeSrc : this.edgeSrc;
+
+    const GATHER_END = 0.8; // portion of progress spent gathering
+    const STACK = 0.17; // gathered stack width as a fraction of the cloth
+    for (let i = 0; i < rows; i++) {
+      const yn = Math.min(1, (i + 0.5) / rows);
+      const q = Math.min(1, Math.max(-0.04, this.qTop + (this.qBot - this.qTop) * Math.pow(yn, 1.4)));
+      const g = Math.min(1, Math.max(0, q / GATHER_END));
+      const gathered = g * g * (3 - 2 * g);
+      const scale = 1 - (1 - STACK) * gathered + Math.min(0, q) * 0.5;
+      const slideT = Math.min(1, Math.max(0, (q - GATHER_END) / (1 - GATHER_END)));
+      this.rowScale[i] = scale;
+      this.rowShift[i] = slideT * slideT * (clothWidth * scale + 30);
+    }
+    this.strip = strip;
+    this.rows = rows;
   }
 
-  hemPath(ctx, base, depth, offsetY = 0, depthScale = 1) {
-    const step = 6;
-    ctx.moveTo(-step, this.hemAt(-step, base, depth * depthScale) - offsetY);
-    for (let x = 0; x <= this.width + step; x += step) {
-      ctx.lineTo(x, this.hemAt(x, base, depth * depthScale) - offsetY);
+  /** Map an x in flat (un-gathered) cloth to the canvas, for row at y. */
+  mapX(x, y) {
+    const i = Math.min(this.rows - 1, Math.max(0, Math.floor(y / this.strip)));
+    const sc = this.rowScale[i];
+    const sh = this.rowShift[i];
+    return this.isRight ? this.width - (this.width - x) * sc + sh : x * sc - sh;
+  }
+
+  /** Path along the leading (inner) edge of the cloth, top to bottom. */
+  edgePath(ctx, dx = 0, connect = false) {
+    for (let i = 0; i <= this.rows; i++) {
+      const y = Math.min(this.height, i * this.strip);
+      const x = this.mapX(this.edgeSrc, y) + dx;
+      if (i === 0 && !connect) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
   }
 
   draw(now) {
     const { ctx, width: W, height: H } = this;
-    const lift = this.lift;
-
-    // The hem travels from just below the bottom edge to above the top.
-    const smooth = (e0, e1, v) => {
-      const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
-      return t * t * (3 - 2 * t);
-    };
-    const maxDepth = Math.min(Math.max(H * 0.07, 28), 70);
-    const depth = maxDepth * smooth(0, 0.25, lift);
-    const base = H + 4 - lift * (H + 40 + maxDepth);
-    const gather = smooth(0, 0.3, lift);
-
+    this.layoutRows();
     ctx.clearRect(0, 0, W, H);
 
-    // Soft shadow the hem casts on the page below.
-    if (lift > 0) {
+    const motion = Math.min(1, Math.max(this.qTop, this.qBot) * 4);
+    const out = this.isRight ? -1 : 1; // direction from cloth toward the opening
+
+    // Soft shadow the leading edge casts on the page.
+    if (motion > 0) {
       ctx.save();
-      ctx.lineJoin = 'round';
-      for (const [width, alpha, dy] of [[34, 0.12, 12], [18, 0.16, 6]]) {
-        ctx.beginPath();
-        this.hemPath(ctx, base, depth, -dy);
-        ctx.lineWidth = width;
-        ctx.strokeStyle = `rgba(2, 5, 16, ${alpha * gather})`;
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      this.edgePath(ctx, out * 6);
+      ctx.lineWidth = 16;
+      ctx.strokeStyle = `rgba(2, 5, 16, ${0.35 * motion})`;
+      ctx.stroke();
       ctx.restore();
     }
 
-    // Everything above the hem is cloth.
+    // Clip to the cloth: from the outer edge to the curved leading edge.
     ctx.save();
     ctx.beginPath();
-    this.hemPath(ctx, base, depth);
-    ctx.lineTo(W + 10, -10);
-    ctx.lineTo(-10, -10);
+    const outerX = this.isRight ? W + 2 : -2;
+    ctx.moveTo(outerX, -2);
+    this.edgePath(ctx, 0, true);
+    ctx.lineTo(this.mapX(this.edgeSrc, H), H + 2);
+    ctx.lineTo(outerX, H + 2);
     ctx.closePath();
     ctx.clip();
 
-    // The cloth itself rises a little as it gathers up.
-    ctx.save();
-    ctx.translate(0, -lift * H * 0.25);
     this.drawCloth(now);
     ctx.restore();
 
-    this.drawSeamTrim();
-    if (lift > 0) this.drawGathers(base, depth, gather);
-    ctx.restore();
-
-    if (lift > 0) this.drawHem(base, depth, gather);
+    this.drawEdgeTrim();
   }
 
-  /** Horizontal creases bunching up just above the rising hem. */
-  drawGathers(base, depth, gather) {
-    const { ctx } = this;
-    const bands = this.bands;
-    ctx.save();
-    ctx.lineJoin = 'round';
-    let offset = 0;
-    bands.forEach((band, k) => {
-      offset += band.gap * gather;
-      const fade = gather * band.strength * (1 - k / (bands.length + 1));
-
-      // Soft shadow under the crease, a darker core, then a thin highlight on its crest.
-      ctx.beginPath();
-      this.hemPath(ctx, base, depth, offset, band.scale);
-      ctx.lineWidth = band.width;
-      ctx.strokeStyle = `rgba(3, 7, 22, ${0.32 * fade})`;
-      ctx.stroke();
-      ctx.lineWidth = band.width * 0.3;
-      ctx.strokeStyle = `rgba(3, 7, 22, ${0.35 * fade})`;
-      ctx.stroke();
-
-      ctx.beginPath();
-      this.hemPath(ctx, base, depth, offset + band.width * 0.6, band.scale);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = `rgba(150, 172, 235, ${0.16 * fade})`;
-      ctx.stroke();
-    });
-    ctx.restore();
-  }
-
-  /** Gold fringe along the hem with small tassels at the lift cords. */
-  drawHem(base, depth, gather) {
-    const { ctx } = this;
-    ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = 'rgba(212, 175, 55, 0.6)';
-    ctx.shadowBlur = 8;
-
-    ctx.beginPath();
-    this.hemPath(ctx, base, depth);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#d4af37';
-    ctx.stroke();
-
-    ctx.shadowBlur = 0;
-    ctx.beginPath();
-    this.hemPath(ctx, base, depth, -2.5);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(243, 220, 155, 0.8)';
-    ctx.stroke();
-
-    // Tassels hang where the cords lift the cloth.
-    ctx.shadowBlur = 6;
-    ctx.fillStyle = '#d4af37';
-    ctx.strokeStyle = '#e6c46a';
-    ctx.lineWidth = 1.2;
-    const len = 14 * gather;
-    for (const gx of this.cords) {
-      const x = gx - this.offsetX;
-      if (x < -10 || x > this.width + 10) continue;
-      const y = this.hemAt(x, base, depth);
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y + len);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(x, y + len + 3, 2.6, 4.2 * gather + 0.5, 0, 0, Math.PI * 2);
-      ctx.fill();
+  /** Draw a full-height layer squeezed row by row into the gathered shape. */
+  drawGathered(layer, layerScale, overlap = 0) {
+    const { ctx, width: W, strip } = this;
+    const srcStart = this.isRight ? this.edgeSrc : 0;
+    const srcWidth = this.isRight ? W - this.edgeSrc : this.edgeSrc;
+    for (let i = 0; i < this.rows; i++) {
+      const y = i * strip;
+      const destW = srcWidth * this.rowScale[i];
+      if (destW < 0.5) continue;
+      const destX = this.isRight ? W - destW + this.rowShift[i] : -this.rowShift[i];
+      if (destX > W || destX + destW < 0) continue;
+      ctx.drawImage(
+        layer,
+        srcStart * layerScale,
+        y * layerScale,
+        srcWidth * layerScale,
+        strip * layerScale,
+        destX,
+        y,
+        destW,
+        strip + overlap,
+      );
     }
-    ctx.restore();
   }
 
-  /** Gold trim along the inner edge where the two drapes meet. */
-  drawSeamTrim() {
+  /** Gold trim following the leading edge. */
+  drawEdgeTrim() {
     const { ctx } = this;
-    const inset = this.vw * 0.01;
-    const x = this.isRight ? inset : this.width - inset - 4;
+    const inward = this.isRight ? 1.5 : -1.5;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(212, 175, 55, 0.65)';
+    ctx.shadowBlur = 10;
     const grad = ctx.createLinearGradient(0, 0, 0, this.height);
     grad.addColorStop(0, '#f3dc9b');
     grad.addColorStop(0.25, '#d4af37');
     grad.addColorStop(0.5, '#a8862a');
     grad.addColorStop(0.75, '#d4af37');
     grad.addColorStop(1, '#f3dc9b');
-    ctx.save();
-    ctx.shadowColor = 'rgba(212, 175, 55, 0.65)';
-    ctx.shadowBlur = 10;
-    ctx.fillStyle = grad;
-    ctx.fillRect(x, 0, 4, this.height);
+    ctx.beginPath();
+    this.edgePath(ctx, inward);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = grad;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -422,29 +381,38 @@ class SkyCanvas {
     const { ctx, sprites } = this;
     const t = now / 1000;
 
-    ctx.drawImage(this.staticLayer, 0, 0, this.width, this.height);
+    // The opaque cloth overlaps rows slightly so no hairline gaps appear;
+    // the translucent shadow layer must not, or the overlaps show as stripes.
+    this.drawGathered(this.staticLayer, this.dpr, 0.75);
     ctx.globalCompositeOperation = 'lighter';
 
-    // Twinkling stars.
+    // Twinkling stars, carried along by the cloth but keeping their shape.
     for (const s of this.stars) {
+      const sx = this.mapX(s.x, s.y);
+      if (sx < -10 || sx > this.width + 10) continue;
       const a = Math.max(0, Math.min(1, s.base + Math.sin(t * s.speed + s.phase) * s.amp));
       if (s.glow) {
         const sprite = s.color === COLORS.gold || s.color === COLORS.deepGold ? sprites.glowGold : sprites.glowWhite;
         const d = s.r * 7;
         ctx.globalAlpha = a * 0.9;
-        ctx.drawImage(sprite, s.x - d / 2, s.y - d / 2, d, d);
+        ctx.drawImage(sprite, sx - d / 2, s.y - d / 2, d, d);
       }
       ctx.globalAlpha = a;
       ctx.fillStyle = rgba(s.color, 1);
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r * 0.6, 0, Math.PI * 2);
+      ctx.arc(sx, s.y, s.r * 0.6, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Crease shadows over the stars, so they read as part of the cloth.
-    ctx.globalAlpha = 1;
+    // Crease shadows over the stars; the creases deepen as the cloth bunches up.
     ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.shadowLayer, 0, 0, this.width, this.height);
+    ctx.globalAlpha = 1;
+    this.drawGathered(this.shadowLayer, 1);
+    const bunch = Math.min(1, Math.max(0, (this.qTop + this.qBot) / 2 / 0.8));
+    if (bunch > 0.01) {
+      ctx.globalAlpha = bunch * 0.8;
+      this.drawGathered(this.shadowLayer, 1);
+    }
     ctx.globalCompositeOperation = 'lighter';
 
     // Glitter flashes: a sharp peak of a slow sine gives brief sparkles.
@@ -453,12 +421,14 @@ class SkyCanvas {
       if (wave <= 0.7) continue;
       const flash = Math.pow(wave, g.sharp);
       if (flash < 0.02) continue;
+      const gx = this.mapX(g.x, g.y);
       const size = g.size * (0.5 + flash * 0.8);
       ctx.globalAlpha = flash;
-      ctx.drawImage(g.gold ? sprites.flareGold : sprites.flareWhite, g.x - size / 2, g.y - size / 2, size, size);
+      ctx.drawImage(g.gold ? sprites.flareGold : sprites.flareWhite, gx - size / 2, g.y - size / 2, size, size);
     }
 
-    this.drawMeteor(now);
+    // Shooting stars only while the drapes are closed.
+    if (this.qTop < 0.02 || this.meteor) this.drawMeteor(now);
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -531,53 +501,76 @@ export function initStarfield(canvases) {
   };
 
   const skies = canvases.map((c) => new SkyCanvas(c, sprites));
-  let active = true;
-  let progress = 0;
+
+  // Springs give the cloth weight: the rod follows the scroll closely,
+  // the hem follows the rod loosely and swings a little when it stops.
+  const motion = { target: 0, top: 0, topV: 0, bot: 0, botV: 0 };
   let rafId = 0;
+  let lastTime = 0;
 
-  const frame = (now) => {
-    for (const sky of skies) sky.draw(now);
-    rafId = requestAnimationFrame(frame);
-  };
+  function stepSprings(dt) {
+    const m = motion;
+    const aTop = 110 * (m.target - m.top) - 21 * m.topV;
+    m.topV += aTop * dt;
+    m.top += m.topV * dt;
+    const aBot = 38 * (m.top - m.bot) - 4.5 * m.botV;
+    m.botV += aBot * dt;
+    m.bot += m.botV * dt;
+  }
 
-  const shouldRun = () => active && !document.hidden && !reduceMotion.matches;
+  const settled = () =>
+    Math.abs(motion.target - motion.top) < 5e-4 &&
+    Math.abs(motion.top - motion.bot) < 5e-4 &&
+    Math.abs(motion.topV) < 5e-3 &&
+    Math.abs(motion.botV) < 5e-3;
 
-  function sync() {
-    cancelAnimationFrame(rafId);
-    rafId = 0;
-    if (shouldRun()) {
-      rafId = requestAnimationFrame(frame);
-    } else if (active) {
-      // Reduced motion: one still frame of the sky, no twinkling.
-      for (const sky of skies) sky.draw(performance.now());
+  function snap() {
+    motion.top = motion.bot = motion.target;
+    motion.topV = motion.botV = 0;
+  }
+
+  function drawAll(now) {
+    for (const sky of skies) {
+      sky.qTop = motion.top;
+      sky.qBot = motion.bot;
+      sky.draw(now);
     }
   }
 
-  /** Irregularly spaced lift cords, with one at each edge and one at the centre seam. */
-  function makeCords(vw) {
-    const cords = [0];
-    const half = vw / 2;
-    const minGap = Math.max(80, vw * 0.11);
-    const maxGap = Math.max(140, vw * 0.2);
-    for (const [start, end] of [[0, half], [half, vw]]) {
-      let x = start + rand(minGap, maxGap);
-      while (end - x > minGap * 0.8) {
-        cords.push(x);
-        x += rand(minGap, maxGap);
-      }
-      cords.push(end);
+  const fullyOpen = () => motion.target >= 1 && settled();
+
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - (lastTime || now)) / 1000);
+    lastTime = now;
+    // Sub-step for stable springs on slow frames.
+    for (let i = 0; i < 4; i++) stepSprings(dt / 4);
+    if (settled()) snap();
+    drawAll(now);
+    if (fullyOpen()) {
+      rafId = 0;
+      return;
     }
-    return cords;
+    rafId = requestAnimationFrame(frame);
+  };
+
+  function sync() {
+    const animate = !document.hidden && !reduceMotion.matches && !fullyOpen();
+    if (animate && !rafId) {
+      lastTime = 0;
+      rafId = requestAnimationFrame(frame);
+    } else if (!animate) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (reduceMotion.matches) snap();
+      drawAll(performance.now());
+    }
   }
 
   function resizeAll() {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
-    const cords = makeCords(vw);
-    for (const sky of skies) {
-      sky.cords = cords;
-      sky.resize(vw, vh);
-    }
+    for (const sky of skies) sky.resize(vw, vh);
+    drawAll(performance.now());
     sync();
   }
 
@@ -603,16 +596,8 @@ export function initStarfield(canvases) {
 
   return {
     setProgress(value) {
-      progress = value;
-      for (const sky of skies) sky.lift = progress;
-      const nowActive = progress < 1;
-      if (nowActive !== active) {
-        active = nowActive;
-        sync();
-      } else if (active && !rafId) {
-        // Not animating (reduced motion / hidden tab): redraw the new position.
-        for (const sky of skies) sky.draw(performance.now());
-      }
+      motion.target = value;
+      sync();
     },
   };
 }
