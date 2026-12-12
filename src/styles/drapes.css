@@ -21,9 +21,9 @@
 .stage__behind {
   position: absolute;
   inset: 0;
-  /* The revealed content comes slightly forward as the drapes part. */
+  /* Hidden while the drapes are closed; comes forward as they open. */
   transform: scale(calc(0.94 + var(--p) * 0.06));
-  opacity: calc(0.55 + var(--p) * 0.45);
+  opacity: calc(var(--p) * 1.6 - 0.1);
 }
 
 .drapes {
@@ -62,7 +62,7 @@
     rotate(calc(var(--p) * -2.5deg));
 }
 
-/* Sheer, star-dusted cloth: vertical folds over a translucent night-blue tint. */
+/* Star-dusted cloth: vertical folds over an opaque night-blue base. */
 .drape__fabric {
   --fold: calc(9vw - var(--p) * 5vw); /* folds bunch up as the drape gathers */
   position: absolute;
@@ -79,10 +79,8 @@
       rgba(28, 49, 112, 0.1) calc(var(--fold) * 0.7),
       rgba(5, 11, 31, 0.45) var(--fold)
     ),
-    /* sheer base */
-    linear-gradient(180deg, rgba(18, 34, 77, 0.8) 0%, rgba(10, 20, 51, 0.86) 55%, rgba(5, 11, 31, 0.92) 100%);
-  -webkit-backdrop-filter: blur(2px) saturate(1.1);
-  backdrop-filter: blur(2px) saturate(1.1);
+    /* opaque base */
+    linear-gradient(180deg, var(--blue-800) 0%, var(--blue-900) 55%, var(--blue-950) 100%);
 }
 
 /* Fold pattern anchored to the outer edge so it gathers toward the wings. */
@@ -141,35 +139,6 @@
 
 .drape--right .drape__trim {
   left: 1vw;
-}
-
-/* ---------- Valance (top pelmet with gold scalloped fringe) ---------- */
-
-.valance {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: clamp(54px, 9vh, 96px);
-  background:
-    linear-gradient(180deg, rgba(5, 11, 31, 0.95) 0%, rgba(18, 34, 77, 0.92) 100%);
-  border-bottom: 2px solid var(--gold-500);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-  transform: translateY(calc(max(0, var(--p) - 0.7) * -380%));
-}
-
-/* Scallops */
-.valance::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 18px;
-  background:
-    radial-gradient(circle at 50% 0, var(--gold-500) 0 2px, transparent 2.5px) 0 12px / 48px 8px repeat-x,
-    radial-gradient(ellipse 24px 14px at 50% 0, rgba(18, 34, 77, 0.92) 0 96%, transparent 100%) 0 0 / 48px 18px repeat-x;
-  filter: drop-shadow(0 1px 0 var(--gold-500));
 }
 
 /* ---------- Scroll hint ---------- */
