@@ -1,0 +1,66 @@
+/* Palette: gold, deep blue, white */
+:root {
+  --blue-950: #050b1f;
+  --blue-900: #0a1433;
+  --blue-800: #12224d;
+  --blue-700: #1c3170;
+
+  --gold-300: #f3dc9b;
+  --gold-400: #e6c46a;
+  --gold-500: #d4af37;
+  --gold-600: #a8862a;
+
+  --white: #ffffff;
+  --white-soft: #eef1fb;
+
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-script: 'Great Vibes', 'Brush Script MT', cursive;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, var(--blue-800) 0%, var(--blue-900) 45%, var(--blue-950) 100%) fixed;
+  color: var(--white-soft);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.hero__eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3rem, 10vw, 6.5rem);
+  line-height: 1.1;
+  color: var(--white);
+  text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
+}
