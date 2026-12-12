@@ -127,7 +127,12 @@ export function renderFabric({ width, height, offsetX, vw, mirror }) {
     }
   }
 
-  return { base: toCanvas(base), shadow: toCanvas(shadow) };
+  // Crease darkness (0..1) per CSS pixel, so stars can be dimmed in the folds
+  // once up front instead of drawing the shadow layer over them every frame.
+  const crease = new Float32Array(w * h);
+  for (let i = 0; i < crease.length; i++) crease[i] = s[i * 4 + 3] / 255;
+
+  return { base: toCanvas(base), shadow: toCanvas(shadow), crease, width: w, height: h };
 }
 
 function toCanvas(imageData) {

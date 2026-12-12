@@ -28,6 +28,7 @@
   /* Hidden while the drapes are closed; comes forward as they open. */
   transform: scale(calc(0.94 + var(--p) * 0.06));
   opacity: calc(var(--p) * 1.6 - 0.1);
+  will-change: transform, opacity;
 }
 
 .drapes {

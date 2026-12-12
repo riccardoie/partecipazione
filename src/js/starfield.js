@@ -97,7 +97,9 @@ class SkyCanvas {
   }
 
   resize(viewportWidth, viewportHeight) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Phones get 1.5x: the cloth is soft, and it cuts the pixels to fill by ~45%.
+    const maxDpr = viewportWidth < 700 ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     // offsetLeft/offsetWidth ignore CSS transforms, so this works mid-animation.
     const host = this.canvas.parentElement;
     this.offsetX = host.offsetLeft;
@@ -206,6 +208,12 @@ class SkyCanvas {
       mirror: this.isRight,
     });
     this.shadowLayer = fabric.shadow;
+    const creaseAt = (x, y) => {
+      const cx = Math.min(fabric.width - 1, Math.max(0, Math.round(x)));
+      const cy = Math.min(fabric.height - 1, Math.max(0, Math.round(y)));
+      return fabric.crease[cy * fabric.width + cx];
+    };
+    for (const s of this.stars) s.crease = creaseAt(s.x, s.y);
 
     const layer = document.createElement('canvas');
     layer.width = this.canvas.width;
@@ -257,6 +265,13 @@ class SkyCanvas {
 
     this.staticLayer = layer;
     this.renderDistantStars();
+
+    // Off-screen canvas where the cloth layers are combined before being gathered.
+    this.composite = document.createElement('canvas');
+    this.composite.width = this.canvas.width;
+    this.composite.height = this.canvas.height;
+    this.compositeCtx = this.composite.getContext('2d');
+    this.compositeAt = -Infinity;
   }
 
   /**
@@ -427,8 +442,14 @@ class SkyCanvas {
     ctx.save();
     ctx.globalAlpha = reveal;
     ctx.lineJoin = 'round';
-    ctx.shadowColor = 'rgba(212, 175, 55, 0.5)';
-    ctx.shadowBlur = 5;
+
+    // Soft glow as a wide faint stroke (shadowBlur is very slow in Safari).
+    ctx.beginPath();
+    this.edgePath(ctx, inward);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.18)';
+    ctx.stroke();
+
     const grad = ctx.createLinearGradient(0, 0, 0, this.height);
     grad.addColorStop(0, '#f3dc9b');
     grad.addColorStop(0.25, '#d4af37');
@@ -443,26 +464,66 @@ class SkyCanvas {
     ctx.restore();
   }
 
+  /**
+   * Fabric, distant stars and crease shadows, drawn flat (un-gathered) into
+   * the given context at canvas size.
+   */
+  drawClothLayers(c, t, bunch) {
+    const W = this.width;
+    const H = this.height;
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+    c.drawImage(this.staticLayer, 0, 0, W, H);
+
+    // Distant star layers, slowly fading in and out of step with each other.
+    c.globalCompositeOperation = 'lighter';
+    for (const d of this.distantLayers) {
+      c.globalAlpha = 0.55 + 0.45 * Math.sin(t * d.speed + d.phase);
+      c.drawImage(d.canvas, 0, 0, W, H);
+    }
+
+    // Crease shadows; they deepen as the cloth bunches up.
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+    c.drawImage(this.shadowLayer, 0, 0, W, H);
+    if (bunch > 0.01) {
+      c.globalAlpha = bunch * 0.8;
+      c.drawImage(this.shadowLayer, 0, 0, W, H);
+    }
+    c.globalAlpha = 1;
+  }
+
   drawCloth(now) {
     const { ctx, sprites } = this;
     const t = now / 1000;
+    const bunch = Math.min(1, Math.max(0, (this.qTop + this.qBot) / 2 / 0.8));
 
-    // The opaque cloth overlaps rows slightly so no hairline gaps appear;
-    // the translucent shadow layer must not, or the overlaps show as stripes.
-    this.drawGathered(this.staticLayer, this.dpr, 0.75);
-    ctx.globalCompositeOperation = 'lighter';
-
-    // Distant star layers, slowly fading in and out of step with each other.
-    for (const d of this.distantLayers) {
-      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * d.speed + d.phase);
-      this.drawGathered(d.canvas, this.dpr);
+    if (this.flat) {
+      // Closed: draw the layers straight onto the canvas.
+      this.drawClothLayers(ctx, t, bunch);
+    } else {
+      // Moving: combine the layers once, then gather the result in a single
+      // row-by-row pass. The combined image is refreshed only every ~120ms or
+      // when the bunching changes noticeably; the distant shimmer is slow.
+      if (now - this.compositeAt > 120 || Math.abs(bunch - this.compositeBunch) > 0.03) {
+        const c = this.compositeCtx;
+        c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        this.drawClothLayers(c, t, bunch);
+        this.compositeAt = now;
+        this.compositeBunch = bunch;
+      }
+      this.drawGathered(this.composite, this.dpr, 0.75);
     }
+    ctx.globalCompositeOperation = 'lighter';
 
     // Twinkling stars, carried along by the cloth but keeping their shape.
     for (const s of this.stars) {
       const sx = this.mapX(s.x, s.y);
       if (sx < -10 || sx > this.width + 10) continue;
-      const a = Math.max(0, Math.min(1, s.base + Math.sin(t * s.speed + s.phase) * s.amp));
+      const twinkle = Math.max(0, Math.min(1, s.base + Math.sin(t * s.speed + s.phase) * s.amp));
+      // Dimmed inside the folds, as if the crease shadow lay over the star.
+      const a = twinkle * (1 - s.crease) * (1 - bunch * 0.8 * s.crease);
+      if (a < 0.02) continue;
       if (s.glow) {
         const sprite = s.color === COLORS.gold || s.color === COLORS.deepGold ? sprites.glowGold : sprites.glowWhite;
         const d = s.r * 7;
@@ -481,17 +542,6 @@ class SkyCanvas {
         ctx.drawImage(flare, sx - f / 2, s.y - f / 2, f, f);
       }
     }
-
-    // Crease shadows over the stars; the creases deepen as the cloth bunches up.
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    this.drawGathered(this.shadowLayer, 1);
-    const bunch = Math.min(1, Math.max(0, (this.qTop + this.qBot) / 2 / 0.8));
-    if (bunch > 0.01) {
-      ctx.globalAlpha = bunch * 0.8;
-      this.drawGathered(this.shadowLayer, 1);
-    }
-    ctx.globalCompositeOperation = 'lighter';
 
     // Glitter flashes: a sharp peak of a slow sine gives brief sparkles.
     for (const g of this.glitter) {
@@ -632,13 +682,20 @@ export function initStarfield(canvases) {
 
   const fullyOpen = () => motion.target >= 1 && settled();
 
+  let lastDraw = 0;
   const frame = (now) => {
     const dt = Math.min(0.05, (now - (lastTime || now)) / 1000);
     lastTime = now;
     // Sub-step for stable springs on slow frames.
     for (let i = 0; i < 4; i++) stepSprings(dt / 4);
-    if (settled()) snap();
-    drawAll(now);
+    const still = settled();
+    if (still) snap();
+    // While the drapes hang still only the twinkle changes: 30fps is plenty
+    // and halves the work (and battery) on phones.
+    if (!still || now - lastDraw > 30) {
+      drawAll(now);
+      lastDraw = now;
+    }
     if (fullyOpen()) {
       rafId = 0;
       return;
