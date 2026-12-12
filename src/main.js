@@ -10,6 +10,7 @@ import './styles/reveal.css';
 import { couple } from './config.js';
 import { applyTranslations, detectLanguage } from './js/i18n.js';
 import { initDrapes } from './js/drapes.js';
+import { fitToWidth } from './js/fitText.js';
 import { initReveal } from './js/shootingStar.js';
 import { initStarfield } from './js/starfield.js';
 
@@ -18,6 +19,8 @@ applyTranslations(detectLanguage());
 for (const el of document.querySelectorAll('[data-couple]')) {
   el.textContent = couple[el.dataset.couple];
 }
+// One line, so the shooting star writes the names in a single stroke.
+fitToWidth(document.getElementById('names'));
 
 const stage = document.getElementById('stage');
 const starfield = initStarfield([...stage.querySelectorAll('.drape__stars')]);

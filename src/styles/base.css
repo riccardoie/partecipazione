@@ -64,7 +64,9 @@ body {
 .hero__names {
   margin: 0;
   display: flex;
-  flex-wrap: wrap;
+  /* Kept on one line; js/fitText.js shrinks the font on narrow screens. */
+  flex-wrap: nowrap;
+  white-space: nowrap;
   justify-content: center;
   align-items: baseline;
   column-gap: 0.25em;
