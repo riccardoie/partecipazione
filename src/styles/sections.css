@@ -124,3 +124,63 @@
     transition: opacity 0.6s ease;
   }
 }
+
+/* ---------- Venue ---------- */
+
+.details__venue-name {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-script);
+  font-size: clamp(2.2rem, 9vw, 3.2rem);
+  line-height: 1.2;
+  color: var(--white);
+}
+
+.details__address {
+  margin: 0 0 2rem;
+  font-style: normal;
+  font-size: clamp(1.35rem, 5.5vw, 1.8rem);
+  letter-spacing: 0.02em;
+  color: var(--white-soft);
+}
+
+/* Gold outline button. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.6rem;
+  min-height: 48px;
+  border: 1px solid var(--gold-500);
+  border-radius: 999px;
+  color: var(--gold-300);
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: rgba(212, 175, 55, 0.06);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.12);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.9s ease,
+    transform 0.9s ease;
+}
+
+.button:hover,
+.button:focus-visible {
+  background-color: rgba(212, 175, 55, 0.16);
+  color: var(--white);
+  box-shadow: 0 0 26px rgba(212, 175, 55, 0.3);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+.button__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}

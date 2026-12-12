@@ -11,18 +11,24 @@ export const translations = {
     'hint.scroll': 'Scorri',
     'hero.eyebrow': 'Ci sposiamo',
     'date.eyebrow': 'Segnate la data',
+    'venue.eyebrow': 'Dove',
+    'venue.map': 'Apri in Maps',
   },
   no: {
     'meta.title': 'Bryllupsinvitasjon',
     'hint.scroll': 'Bla ned',
     'hero.eyebrow': 'Vi gifter oss',
     'date.eyebrow': 'Sett av datoen',
+    'venue.eyebrow': 'Hvor',
+    'venue.map': 'Åpne i kart',
   },
   en: {
     'meta.title': 'Wedding invitation',
     'hint.scroll': 'Scroll',
     'hero.eyebrow': "We're getting married",
     'date.eyebrow': 'Save the date',
+    'venue.eyebrow': 'Where',
+    'venue.map': 'Open in Maps',
   },
 };
 

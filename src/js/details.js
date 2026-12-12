@@ -1,5 +1,6 @@
 /**
- * Fills in the date section from config, formatted for the page language.
+ * Fills in the date and venue section from config, formatted for the page
+ * language.
  */
 
 import { wedding } from '../config.js';
@@ -27,4 +28,16 @@ export function renderDetails(lang) {
   const longEl = document.getElementById('date-long');
   if (longEl) longEl.textContent = long;
   document.getElementById('date-numbers')?.setAttribute('aria-label', long);
+
+  const { name, address } = wedding.venue;
+  const nameEl = document.getElementById('venue-name');
+  if (nameEl) {
+    nameEl.textContent = name;
+    nameEl.hidden = !name;
+  }
+  const addressEl = document.getElementById('venue-address');
+  if (addressEl) addressEl.textContent = address;
+  // Google Maps search link: opens the app or the website on any device.
+  const query = encodeURIComponent([name, address].filter(Boolean).join(', '));
+  document.getElementById('venue-map')?.setAttribute('href', `https://www.google.com/maps/search/?api=1&query=${query}`);
 }
