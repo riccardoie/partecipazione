@@ -260,6 +260,46 @@ class SkyCanvas {
     }
 
     this.staticLayer = layer;
+    this.renderDistantStars();
+  }
+
+  /**
+   * Far-away stars: thousands of faint pinpoints, denser along the Milky Way,
+   * split over three pre-rendered layers. Cross-fading the layers at different
+   * rates makes the background shimmer without per-star work each frame.
+   */
+  renderDistantStars() {
+    const LAYERS = 3;
+    const count = Math.round((this.width * this.height) / 80);
+    this.distantLayers = [];
+    for (let l = 0; l < LAYERS; l++) {
+      const c = document.createElement('canvas');
+      c.width = this.canvas.width;
+      c.height = this.canvas.height;
+      const g = c.getContext('2d');
+      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+      for (let i = 0; i < count / LAYERS; i++) {
+        const x = Math.random() * this.width;
+        const y = Math.random() * this.height;
+        const w = this.bandWeight(x + this.offsetX, y);
+        if (Math.random() > 0.35 + w * 0.65) continue;
+        const color = pick([
+          [COLORS.white, 0.55],
+          [COLORS.ice, 0.3],
+          [COLORS.gold, 0.15],
+        ]);
+        g.fillStyle = rgba(color, rand(0.25, 0.7) * (0.75 + w * 0.5));
+        g.beginPath();
+        g.arc(x, y, rand(0.3, 0.75), 0, Math.PI * 2);
+        g.fill();
+      }
+      this.distantLayers.push({
+        canvas: c,
+        speed: rand(0.25, 0.6),
+        phase: (l / LAYERS) * Math.PI * 2,
+      });
+    }
   }
 
   /**
@@ -281,6 +321,7 @@ class SkyCanvas {
 
     const GATHER_END = 0.8; // portion of progress spent gathering
     const STACK = 0.17; // gathered stack width as a fraction of the cloth
+    let flat = true;
     for (let i = 0; i < rows; i++) {
       const yn = Math.min(1, (i + 0.5) / rows);
       const q = Math.min(1, Math.max(-0.04, this.qTop + (this.qBot - this.qTop) * Math.pow(yn, 1.4)));
@@ -290,7 +331,9 @@ class SkyCanvas {
       const slideT = Math.min(1, Math.max(0, (q - GATHER_END) / (1 - GATHER_END)));
       this.rowScale[i] = scale;
       this.rowShift[i] = slideT * slideT * (clothWidth * scale + 30);
+      if (scale !== 1 || this.rowShift[i] !== 0) flat = false;
     }
+    this.flat = flat; // drapes fully closed: layers can be drawn in one call
     this.strip = strip;
     this.rows = rows;
   }
@@ -354,6 +397,10 @@ class SkyCanvas {
     const { ctx, width: W, strip } = this;
     const srcStart = this.isRight ? this.edgeSrc : 0;
     const srcWidth = this.isRight ? W - this.edgeSrc : this.edgeSrc;
+    if (this.flat) {
+      ctx.drawImage(layer, srcStart * layerScale, 0, srcWidth * layerScale, layer.height, srcStart, 0, srcWidth, this.height);
+      return;
+    }
     for (let i = 0; i < this.rows; i++) {
       const y = i * strip;
       const destW = srcWidth * this.rowScale[i];
@@ -404,6 +451,12 @@ class SkyCanvas {
     // the translucent shadow layer must not, or the overlaps show as stripes.
     this.drawGathered(this.staticLayer, this.dpr, 0.75);
     ctx.globalCompositeOperation = 'lighter';
+
+    // Distant star layers, slowly fading in and out of step with each other.
+    for (const d of this.distantLayers) {
+      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * d.speed + d.phase);
+      this.drawGathered(d.canvas, this.dpr);
+    }
 
     // Twinkling stars, carried along by the cloth but keeping their shape.
     for (const s of this.stars) {
