@@ -15,3 +15,16 @@ export const wedding = {
     address: 'Via Selva Ferentina 2',
   },
 };
+
+/**
+ * RSVP replies are sent by email through EmailJS (https://www.emailjs.com).
+ * Fill these in from the EmailJS dashboard. While they are empty, replies
+ * are only simulated during local development (see js/rsvp.js).
+ */
+export const rsvp = {
+  serviceId: '',
+  templateId: '',
+  publicKey: '',
+  // Most guests one reply can cover (the guest-count dropdown goes up to this).
+  maxGuests: 6,
+};

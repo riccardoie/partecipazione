@@ -151,3 +151,9 @@ body {
     linear-gradient(180deg, var(--blue-950) 0%, var(--blue-900) 50%, var(--blue-950) 100%);
   background-size: 271px 283px, 359px 371px, 241px 247px, 347px 335px, 283px 271px, 113px 119px, 151px 139px, 317px 323px, 97px 103px, 347px 359px, 389px 377px, 241px 229px, 163px 157px, 283px 295px, 347px 335px, 271px 259px, 241px 247px, 373px 367px, 373px 385px, 419px 413px, 307px 313px, 113px 125px, 193px 187px, 139px 151px, 307px 295px, 401px 389px, 113px 119px, 317px 329px, 401px 389px, 389px 377px, 347px 353px, 211px 199px, 359px 365px, 151px 157px, 401px 389px, 211px 217px, 173px 185px, 449px 461px, 401px 413px, 293px 305px, 100% 100%;
 }
+
+/* Elements toggled with the hidden attribute stay hidden even when a class
+   sets display (e.g. grid forms). */
+[hidden] {
+  display: none !important;
+}

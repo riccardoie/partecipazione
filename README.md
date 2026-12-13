@@ -23,3 +23,30 @@ Text is picked from the browser's preferred languages: Italian, Norwegian
 (Bokmål/Nynorsk) or English, with English as the fallback. Add `?lang=it`,
 `?lang=no` or `?lang=en` to the URL to force a language. Translations live
 in `src/js/i18n.js`; mark an element with `data-i18n="key"` to translate it.
+
+## RSVP (EmailJS)
+
+Replies are emailed through [EmailJS](https://www.emailjs.com); there is no
+backend. To set it up:
+
+1. Create an EmailJS account and add an **Email Service** (e.g. Gmail) for
+   the address that should receive the replies.
+2. Create an **Email Template** that uses these variables:
+
+   | Variable        | Value                                         |
+   | --------------- | --------------------------------------------- |
+   | `{{name}}`      | Guest's full name                             |
+   | `{{attending}}` | `yes` or `no`                                 |
+   | `{{guests}}`    | Number of people (0 when not attending)       |
+   | `{{allergies}}` | Allergies / dietary requirements, or `-`      |
+   | `{{language}}`  | Page language the guest used (`it`/`no`/`en`) |
+
+   Example subject: `RSVP: {{name}} ({{attending}}, {{guests}})`
+
+3. Copy the service ID, template ID and public key into `rsvp` in
+   `src/config.js`. The public key is meant to be public, so it is fine in
+   the repository. In the EmailJS dashboard, restrict sending to the site's
+   domain under **Account → Security**.
+
+Until the IDs are filled in, `npm run dev` only simulates sending (the reply
+is logged to the browser console) and the built site shows an error message.

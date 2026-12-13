@@ -67,6 +67,74 @@
           </a>
         </div>
       </section>
+
+      <section class="section rsvp" id="rsvp" aria-labelledby="rsvp-title">
+        <div class="section__inner">
+          <p class="section__eyebrow reveal-on-scroll" id="rsvp-title" data-i18n="rsvp.eyebrow">RSVP</p>
+          <p class="rsvp__intro reveal-on-scroll" style="--i: 1" data-i18n="rsvp.intro">
+            Let us know if you can make it.
+          </p>
+
+          <form class="rsvp__form reveal-on-scroll" id="rsvp-form" style="--i: 2" novalidate>
+            <div class="field">
+              <label class="field__label" for="rsvp-name" data-i18n="rsvp.name">Full name</label>
+              <input class="field__input" id="rsvp-name" name="name" type="text" autocomplete="name" required maxlength="120" />
+            </div>
+
+            <fieldset class="field">
+              <legend class="field__label" data-i18n="rsvp.attending">Will you be there?</legend>
+              <div class="choice">
+                <label class="choice__option">
+                  <input type="radio" name="attending" value="yes" required />
+                  <span data-i18n="rsvp.yes">I'll be there</span>
+                </label>
+                <label class="choice__option">
+                  <input type="radio" name="attending" value="no" />
+                  <span data-i18n="rsvp.no">Sadly I can't make it</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="rsvp__coming" id="rsvp-coming" hidden>
+              <div class="field">
+                <label class="field__label" for="rsvp-guests" data-i18n="rsvp.guests">How many of you (including you)?</label>
+                <select class="field__input field__select" id="rsvp-guests" name="guests"></select>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="rsvp-allergies">
+                  <span data-i18n="rsvp.allergies">Allergies or dietary requirements</span>
+                  <span class="field__optional">(<span data-i18n="rsvp.optional">optional</span>)</span>
+                </label>
+                <textarea
+                  class="field__input field__textarea"
+                  id="rsvp-allergies"
+                  name="allergies"
+                  rows="3"
+                  maxlength="1000"
+                  data-i18n-placeholder="rsvp.allergiesHint"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Left empty by people; bots that fill every field are ignored. -->
+            <div class="rsvp__trap" aria-hidden="true">
+              <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+            </div>
+
+            <p class="rsvp__status" id="rsvp-status" role="status" aria-live="polite"></p>
+
+            <button class="button button--solid rsvp__submit" type="submit">
+              <span class="rsvp__submit-label" data-i18n="rsvp.submit">Send reply</span>
+            </button>
+          </form>
+
+          <div class="rsvp__done" id="rsvp-done" hidden tabindex="-1">
+            <p class="rsvp__thanks" id="rsvp-thanks"></p>
+            <button class="rsvp__again" type="button" id="rsvp-again" data-i18n="rsvp.again">Send another reply</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script type="module" src="/src/main.js"></script>

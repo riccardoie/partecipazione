@@ -12,14 +12,16 @@ import { couple } from './config.js';
 import { applyTranslations, detectLanguage } from './js/i18n.js';
 import { renderDetails } from './js/details.js';
 import { initDrapes } from './js/drapes.js';
+import { initRsvp } from './js/rsvp.js';
 import { initRevealOnScroll } from './js/revealOnScroll.js';
 import { fitToWidth } from './js/fitText.js';
 import { initReveal } from './js/shootingStar.js';
 import { initStarfield } from './js/starfield.js';
 
 const lang = detectLanguage();
-applyTranslations(lang);
+const t = applyTranslations(lang);
 renderDetails(lang);
+initRsvp({ form: document.getElementById('rsvp-form'), lang, t });
 initRevealOnScroll();
 
 for (const el of document.querySelectorAll('[data-couple]')) {
