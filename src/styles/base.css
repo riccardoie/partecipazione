@@ -102,3 +102,52 @@ body {
 .hero__amp {
   font-size: 0.7em;
 }
+
+/* Static starry sky shared by the first page and the content sections.
+   Painted once, never animated, so it costs nothing while scrolling. */
+.starry-sky,
+.section::before {
+  background:
+    radial-gradient(0.7px 0.7px at 54% 12%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(0.8px 0.8px at 83% 18%, rgba(214, 226, 255, 0.44), transparent 60%),
+    radial-gradient(0.9px 0.9px at 79% 83%, rgba(255, 255, 255, 0.37), transparent 60%),
+    radial-gradient(0.7px 0.7px at 45% 46%, rgba(255, 255, 255, 0.54), transparent 60%),
+    radial-gradient(0.9px 0.9px at 12% 95%, rgba(255, 255, 255, 0.59), transparent 60%),
+    radial-gradient(0.8px 0.8px at 19% 21%, rgba(214, 226, 255, 0.59), transparent 60%),
+    radial-gradient(0.9px 0.9px at 78% 90%, rgba(255, 255, 255, 0.51), transparent 60%),
+    radial-gradient(0.9px 0.9px at 69% 9%, rgba(214, 226, 255, 0.39), transparent 60%),
+    radial-gradient(0.9px 0.9px at 57% 23%, rgba(214, 226, 255, 0.62), transparent 60%),
+    radial-gradient(0.7px 0.7px at 60% 83%, rgba(214, 226, 255, 0.64), transparent 60%),
+    radial-gradient(0.8px 0.8px at 26% 59%, rgba(214, 226, 255, 0.58), transparent 60%),
+    radial-gradient(0.6px 0.6px at 82% 47%, rgba(214, 226, 255, 0.56), transparent 60%),
+    radial-gradient(0.8px 0.8px at 35% 14%, rgba(214, 226, 255, 0.62), transparent 60%),
+    radial-gradient(0.9px 0.9px at 15% 90%, rgba(214, 226, 255, 0.67), transparent 60%),
+    radial-gradient(1.0px 1.0px at 88% 43%, rgba(255, 255, 255, 0.51), transparent 60%),
+    radial-gradient(0.9px 0.9px at 56% 33%, rgba(255, 255, 255, 0.69), transparent 60%),
+    radial-gradient(0.8px 0.8px at 30% 34%, rgba(255, 255, 255, 0.57), transparent 60%),
+    radial-gradient(0.7px 0.7px at 55% 18%, rgba(214, 226, 255, 0.59), transparent 60%),
+    radial-gradient(0.7px 0.7px at 42% 26%, rgba(214, 226, 255, 0.42), transparent 60%),
+    radial-gradient(0.6px 0.6px at 65% 68%, rgba(255, 255, 255, 0.37), transparent 60%),
+    radial-gradient(0.6px 0.6px at 31% 44%, rgba(214, 226, 255, 0.57), transparent 60%),
+    radial-gradient(0.9px 0.9px at 16% 42%, rgba(214, 226, 255, 0.61), transparent 60%),
+    radial-gradient(1.1px 1.1px at 58% 63%, rgba(243, 214, 130, 0.72), transparent 60%),
+    radial-gradient(1.3px 1.3px at 9% 27%, rgba(255, 255, 255, 0.84), transparent 60%),
+    radial-gradient(1.5px 1.5px at 52% 5%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.0px 1.0px at 59% 21%, rgba(243, 214, 130, 0.78), transparent 60%),
+    radial-gradient(1.4px 1.4px at 51% 5%, rgba(255, 255, 255, 0.79), transparent 60%),
+    radial-gradient(1.3px 1.3px at 14% 90%, rgba(243, 214, 130, 0.81), transparent 60%),
+    radial-gradient(1.3px 1.3px at 13% 72%, rgba(243, 214, 130, 0.82), transparent 60%),
+    radial-gradient(1.1px 1.1px at 54% 26%, rgba(214, 226, 255, 0.71), transparent 60%),
+    radial-gradient(1.5px 1.5px at 63% 8%, rgba(255, 255, 255, 0.67), transparent 60%),
+    radial-gradient(1.2px 1.2px at 20% 96%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.2px 1.2px at 82% 71%, rgba(255, 255, 255, 0.67), transparent 60%),
+    radial-gradient(1.4px 1.4px at 33% 6%, rgba(214, 226, 255, 0.69), transparent 60%),
+    radial-gradient(1.3px 1.3px at 33% 30%, rgba(255, 255, 255, 0.79), transparent 60%),
+    radial-gradient(1.8px 1.8px at 28% 66%, rgba(255, 255, 255, 0.87), transparent 60%),
+    radial-gradient(1.9px 1.9px at 77% 98%, rgba(255, 255, 255, 1.0), transparent 60%),
+    radial-gradient(1.9px 1.9px at 56% 12%, rgba(255, 255, 255, 0.82), transparent 60%),
+    radial-gradient(2.1px 2.1px at 17% 32%, rgba(255, 255, 255, 0.94), transparent 60%),
+    radial-gradient(2.2px 2.2px at 90% 8%, rgba(243, 214, 130, 0.83), transparent 60%),
+    linear-gradient(180deg, var(--blue-950) 0%, var(--blue-900) 50%, var(--blue-950) 100%);
+  background-size: 271px 283px, 359px 371px, 241px 247px, 347px 335px, 283px 271px, 113px 119px, 151px 139px, 317px 323px, 97px 103px, 347px 359px, 389px 377px, 241px 229px, 163px 157px, 283px 295px, 347px 335px, 271px 259px, 241px 247px, 373px 367px, 373px 385px, 419px 413px, 307px 313px, 113px 125px, 193px 187px, 139px 151px, 307px 295px, 401px 389px, 113px 119px, 317px 329px, 401px 389px, 389px 377px, 347px 353px, 211px 199px, 359px 365px, 151px 157px, 401px 389px, 211px 217px, 173px 185px, 449px 461px, 401px 413px, 293px 305px, 100% 100%;
+}

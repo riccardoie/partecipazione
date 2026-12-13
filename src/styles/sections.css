@@ -12,29 +12,12 @@
   isolation: isolate;
 }
 
-/* Static starfield painted once (no animation, so free while scrolling). */
+/* Starry sky (shared with the first page, see base.css). */
 .section::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1px 1px at 27% 72%, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(1.5px 1.5px at 41% 33%, rgba(243, 214, 130, 0.8), transparent 60%),
-    radial-gradient(1px 1px at 58% 85%, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1px 1px at 66% 12%, rgba(214, 226, 255, 0.7), transparent 60%),
-    radial-gradient(1.5px 1.5px at 79% 58%, rgba(255, 255, 255, 0.8), transparent 60%),
-    radial-gradient(1px 1px at 88% 26%, rgba(243, 214, 130, 0.6), transparent 60%),
-    radial-gradient(1px 1px at 7% 63%, rgba(214, 226, 255, 0.6), transparent 60%),
-    radial-gradient(1px 1px at 93% 81%, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(1px 1px at 35% 92%, rgba(243, 214, 130, 0.5), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(28, 49, 112, 0.45), transparent 70%),
-    linear-gradient(180deg, var(--blue-950) 0%, var(--blue-900) 50%, var(--blue-950) 100%);
-  background-size:
-    220px 220px, 260px 260px, 300px 300px, 240px 240px, 280px 280px,
-    320px 320px, 200px 200px, 340px 340px, 230px 230px, 290px 290px,
-    100% 100%, 100% 100%;
 }
 
 .section__inner {
