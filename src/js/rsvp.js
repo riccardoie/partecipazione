@@ -47,7 +47,7 @@ export function initRsvp({ form, lang, t }) {
   const submitLabel = form.querySelector('.rsvp__submit-label');
   const done = document.getElementById('rsvp-done');
   const thanks = document.getElementById('rsvp-thanks');
-  const again = document.getElementById('rsvp-again');
+  const intro = document.getElementById('rsvp-intro');
 
   for (let n = 1; n <= settings.maxGuests; n++) {
     guests.add(new Option(String(n), String(n)));
@@ -111,6 +111,7 @@ export function initRsvp({ form, lang, t }) {
       await send(params);
       thanks.textContent = t(yes ? 'rsvp.thanksYes' : 'rsvp.thanksNo');
       form.hidden = true;
+      if (intro) intro.hidden = true;
       done.hidden = false;
       done.focus({ preventScroll: true });
       // The form collapses, so bring the thank-you message into view.
@@ -121,15 +122,5 @@ export function initRsvp({ form, lang, t }) {
     } finally {
       setSending(false);
     }
-  });
-
-  // Lets one device send replies for several households.
-  again.addEventListener('click', () => {
-    form.reset();
-    coming.hidden = true;
-    status.textContent = '';
-    done.hidden = true;
-    form.hidden = false;
-    form.elements.name.focus();
   });
 }
