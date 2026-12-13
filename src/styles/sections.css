@@ -379,3 +379,14 @@
   text-wrap: balance;
   filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.3));
 }
+
+/* "Thank you!" always sits on its own line, above the rest. */
+.rsvp__thanks-title,
+.rsvp__thanks-text {
+  display: block;
+}
+
+.rsvp__thanks-title {
+  margin-bottom: 0.15em;
+  font-size: 1.25em;
+}
