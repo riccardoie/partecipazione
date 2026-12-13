@@ -1,0 +1,203 @@
+/* Photo gallery and full-screen viewer. Static while scrolling: the row
+   scrolls natively, nothing is animated per frame. */
+
+.gallery {
+  /* Heading above, photo row full width below. */
+  grid-template-rows: auto auto;
+  align-content: center;
+  padding-inline: 0;
+}
+
+.gallery .section__eyebrow {
+  margin-bottom: 2rem;
+}
+
+.gallery__row {
+  --h: clamp(320px, 60svh, 540px);
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  /* Centred when everything fits, scrollable from the start when not. */
+  justify-content: safe center;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 1rem 7vw 1.5rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 7vw;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gallery__row::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery__item {
+  flex: none;
+  /* Full photo, never cropped: portrait photos take the row height, wide
+     ones are limited by the screen width. */
+  width: min(86vw, calc(var(--h) * var(--ar)));
+  aspect-ratio: var(--ar);
+  scroll-snap-align: center;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.5),
+    0 0 26px rgba(212, 175, 55, 0.12);
+  overflow: hidden;
+  background: var(--blue-900);
+}
+
+.gallery__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.gallery__open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.gallery__open:hover img {
+  transform: scale(1.03);
+}
+
+.gallery__open:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: -4px;
+}
+
+/* Desktop: all photos side by side at a shared height. */
+@media (min-width: 900px) {
+  .gallery__row {
+    --pad: 4vw;
+    --h: min(60svh, 540px, calc((100vw - 2 * var(--pad) - var(--gaps) * 1.25rem) / var(--sum-ar)));
+    padding-inline: var(--pad);
+    scroll-padding-inline: var(--pad);
+  }
+
+  .gallery__item {
+    width: calc(var(--h) * var(--ar));
+  }
+}
+
+/* ---------- Full-screen viewer ---------- */
+
+html.is-lightbox-open {
+  overflow: hidden;
+}
+
+.lightbox {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+}
+
+.lightbox::backdrop {
+  background: rgba(3, 7, 20, 0.94);
+}
+
+.lightbox__img {
+  max-width: 94vw;
+  max-height: 86vh;
+  max-height: 86dvh;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  box-shadow: 0 0 40px rgba(212, 175, 55, 0.15);
+}
+
+.lightbox__btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--gold-300);
+  background: rgba(10, 20, 51, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.lightbox__btn:hover,
+.lightbox__btn:focus-visible {
+  color: var(--white);
+  border-color: var(--gold-400);
+  outline: none;
+}
+
+.lightbox__close {
+  top: calc(1rem + env(safe-area-inset-top));
+  right: 1rem;
+}
+
+.lightbox__prev,
+.lightbox__next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox__prev {
+  left: 1rem;
+}
+
+.lightbox__next {
+  right: 1rem;
+}
+
+/* On phones the arrows sit at the bottom, clear of the photo. */
+@media (max-width: 700px) {
+  .lightbox__prev,
+  .lightbox__next {
+    top: auto;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    transform: none;
+  }
+
+  .lightbox__prev {
+    left: calc(50% - 64px);
+  }
+
+  .lightbox__next {
+    right: calc(50% - 64px);
+  }
+
+  .lightbox__img {
+    max-height: 76vh;
+    max-height: 76dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery__open img {
+    transition: none;
+  }
+}

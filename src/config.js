@@ -17,6 +17,43 @@ export const wedding = {
 };
 
 /**
+ * Photos for the gallery, in display order. Files live in public/photos as
+ * <name>-700.webp and <name>-1400.webp; width/height are the 1400 version's.
+ */
+export const photos = [
+  {
+    name: 'sunset-terrace',
+    width: 1050,
+    height: 1400,
+    alt: {
+      it: 'Elisa e Riccardo su una terrazza sul porto al tramonto',
+      no: 'Elisa og Riccardo på en terrasse over havnen i solnedgang',
+      en: 'Elisa and Riccardo on a terrace above the harbour at sunset',
+    },
+  },
+  {
+    name: 'sunset-selfie',
+    width: 1400,
+    height: 1050,
+    alt: {
+      it: 'Selfie al tramonto con l’anello di fidanzamento',
+      no: 'Selfie i solnedgang med forlovelsesringen',
+      en: 'Sunset selfie showing the engagement ring',
+    },
+  },
+  {
+    name: 'paris',
+    width: 934,
+    height: 1400,
+    alt: {
+      it: 'Elisa e Riccardo davanti alla Torre Eiffel',
+      no: 'Elisa og Riccardo foran Eiffeltårnet',
+      en: 'Elisa and Riccardo in front of the Eiffel Tower',
+    },
+  },
+];
+
+/**
  * RSVP replies are sent by email through EmailJS (https://www.emailjs.com).
  * Fill these in from the EmailJS dashboard. While they are empty, replies
  * are only simulated during local development (see js/rsvp.js).

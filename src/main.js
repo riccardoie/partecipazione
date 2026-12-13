@@ -7,11 +7,13 @@ import './styles/base.css';
 import './styles/drapes.css';
 import './styles/reveal.css';
 import './styles/sections.css';
+import './styles/gallery.css';
 
 import { couple } from './config.js';
 import { applyTranslations, detectLanguage } from './js/i18n.js';
 import { renderDetails } from './js/details.js';
 import { initDrapes } from './js/drapes.js';
+import { initGallery } from './js/gallery.js';
 import { initRsvp } from './js/rsvp.js';
 import { initRevealOnScroll } from './js/revealOnScroll.js';
 import { fitToWidth } from './js/fitText.js';
@@ -21,6 +23,7 @@ import { initStarfield } from './js/starfield.js';
 const lang = detectLanguage();
 const t = applyTranslations(lang);
 renderDetails(lang);
+initGallery({ row: document.getElementById('gallery-row'), dialog: document.getElementById('lightbox'), lang, t });
 initRsvp({ form: document.getElementById('rsvp-form'), lang, t });
 initRevealOnScroll();
 

@@ -13,6 +13,11 @@ export const translations = {
     'date.eyebrow': 'Vi aspettiamo',
     'venue.eyebrow': 'Dove',
     'venue.map': 'Apri in Maps',
+    'gallery.eyebrow': 'Noi due',
+    'gallery.close': 'Chiudi',
+    'gallery.prev': 'Foto precedente',
+    'gallery.next': 'Foto successiva',
+    'gallery.open': 'Apri la foto a schermo intero',
     'rsvp.eyebrow': 'RSVP',
     'rsvp.intro': 'Facci sapere se ci sarai.',
     'rsvp.name': 'Nome e cognome',
@@ -38,6 +43,11 @@ export const translations = {
     'date.eyebrow': 'Vi håper du vil feire med oss',
     'venue.eyebrow': 'Hvor',
     'venue.map': 'Åpne i kart',
+    'gallery.eyebrow': 'Oss to',
+    'gallery.close': 'Lukk',
+    'gallery.prev': 'Forrige bilde',
+    'gallery.next': 'Neste bilde',
+    'gallery.open': 'Åpne bildet i fullskjerm',
     'rsvp.eyebrow': 'RSVP',
     'rsvp.intro': 'Gi oss beskjed om du kommer.',
     'rsvp.name': 'Fullt navn',
@@ -63,6 +73,11 @@ export const translations = {
     'date.eyebrow': 'Join us on',
     'venue.eyebrow': 'Where',
     'venue.map': 'Open in Maps',
+    'gallery.eyebrow': 'The two of us',
+    'gallery.close': 'Close',
+    'gallery.prev': 'Previous photo',
+    'gallery.next': 'Next photo',
+    'gallery.open': 'Open the photo full screen',
     'rsvp.eyebrow': 'RSVP',
     'rsvp.intro': 'Let us know if you can make it.',
     'rsvp.name': 'Full name',
@@ -119,6 +134,9 @@ export function applyTranslations(lang, root = document) {
   });
   root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  root.querySelectorAll('[data-i18n-label]').forEach((el) => {
+    el.setAttribute('aria-label', t(el.dataset.i18nLabel));
   });
   return t;
 }
