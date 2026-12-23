@@ -5,6 +5,7 @@
  */
 
 import { rsvp as settings } from '../config.js';
+import { createSlideToggle } from './slideToggle.js';
 
 const ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send';
 
@@ -41,6 +42,7 @@ export function initRsvp({ form, lang, t }) {
   if (!form) return;
 
   const coming = form.querySelector('#rsvp-coming');
+  const showComing = createSlideToggle(coming);
   const guests = form.querySelector('#rsvp-guests');
   const status = form.querySelector('#rsvp-status');
   const submit = form.querySelector('.rsvp__submit');
@@ -64,7 +66,7 @@ export function initRsvp({ form, lang, t }) {
   }
 
   form.addEventListener('change', (e) => {
-    if (e.target.name === 'attending') coming.hidden = attending() !== 'yes';
+    if (e.target.name === 'attending') showComing(attending() === 'yes');
     clearErrors(e);
   });
   form.addEventListener('input', (e) => {
