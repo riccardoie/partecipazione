@@ -171,6 +171,35 @@
   flex: none;
 }
 
+/* Date and venue spacing grows with the screen height, so the page feels
+   filled from top to bottom. The minimums keep short screens compact. */
+.details {
+  --vh: 1vh;
+  padding-block: 4rem calc(4rem + env(safe-area-inset-bottom));
+}
+
+@supports (height: 1svh) {
+  .details {
+    --vh: 1svh;
+  }
+}
+
+.details .section__eyebrow {
+  margin-bottom: clamp(1rem, calc(5 * var(--vh)), 4rem);
+}
+
+.details .details__long {
+  margin-top: clamp(1.25rem, calc(4.5 * var(--vh)), 3.5rem);
+}
+
+.details .section__divider {
+  margin-block: clamp(3rem, calc(10 * var(--vh)), 8rem);
+}
+
+.details .details__address {
+  margin-bottom: clamp(2rem, calc(6.5 * var(--vh)), 5rem);
+}
+
 /* ---------- RSVP ---------- */
 
 .rsvp__intro {
