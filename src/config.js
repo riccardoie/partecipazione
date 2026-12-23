@@ -59,9 +59,9 @@ export const photos = [
  * are only simulated during local development (see js/rsvp.js).
  */
 export const rsvp = {
-  serviceId: '',
-  templateId: '',
-  publicKey: '',
+  serviceId: 'service_pcc3hme',
+  templateId: 'template_25bvpft',
+  publicKey: 'G0enm4Qj3WFaqaf9u',
   // Most guests one reply can cover (the guest-count dropdown goes up to this).
   maxGuests: 6,
 };
