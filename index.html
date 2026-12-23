@@ -60,6 +60,7 @@
             ></span><span class="details__sep" aria-hidden="true">✦</span><span data-date-part="year"></span>
           </h2>
           <p class="details__long reveal-on-scroll" id="date-long" style="--i: 2"></p>
+          <p class="details__time reveal-on-scroll" id="date-time" style="--i: 3"></p>
 
           <div class="section__divider reveal-on-scroll" aria-hidden="true">✦</div>
 
@@ -99,9 +100,10 @@
       <section class="section rsvp" id="rsvp" aria-labelledby="rsvp-title">
         <div class="section__inner">
           <p class="section__eyebrow reveal-on-scroll" id="rsvp-title" data-i18n="rsvp.eyebrow">RSVP</p>
-          <p class="rsvp__intro reveal-on-scroll" id="rsvp-intro" style="--i: 1" data-i18n="rsvp.intro">
-            Let us know if you can make it.
-          </p>
+          <div class="rsvp__intro reveal-on-scroll" id="rsvp-intro" style="--i: 1">
+            <p data-i18n="rsvp.intro">Let us know if you can make it.</p>
+            <p id="rsvp-deadline"></p>
+          </div>
 
           <form class="rsvp__form reveal-on-scroll" id="rsvp-form" style="--i: 2" novalidate>
             <div class="field">

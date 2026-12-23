@@ -23,7 +23,7 @@ import { initStarfield } from './js/starfield.js';
 
 const lang = detectLanguage();
 const t = applyTranslations(lang);
-renderDetails(lang);
+renderDetails(lang, t);
 initGallery({ row: document.getElementById('gallery-row'), dialog: document.getElementById('lightbox'), lang, t });
 initRsvp({ form: document.getElementById('rsvp-form'), lang, t });
 initRevealOnScroll();

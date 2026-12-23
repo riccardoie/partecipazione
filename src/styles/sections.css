@@ -80,12 +80,19 @@
 .details__long {
   margin: 1.25rem 0 0;
   font-style: italic;
-  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+  font-size: clamp(1.35rem, 5.5vw, 1.8rem);
   color: var(--gold-300);
 }
 
 .details__long::first-letter {
   text-transform: uppercase;
+}
+
+.details__time {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.6rem, 6.5vw, 2.15rem);
+  letter-spacing: 0.02em;
+  color: var(--white-soft);
 }
 
 /* ---------- Scroll-in reveal ---------- */
@@ -127,6 +134,10 @@
   font-size: clamp(1.35rem, 5.5vw, 1.8rem);
   letter-spacing: 0.02em;
   color: var(--white-soft);
+}
+
+.details__address span {
+  display: block;
 }
 
 /* Gold outline button. */
@@ -175,7 +186,7 @@
    filled from top to bottom. The minimums keep short screens compact. */
 .details {
   --vh: 1vh;
-  padding-block: 4rem calc(4rem + env(safe-area-inset-bottom));
+  padding-block: 3rem calc(3rem + env(safe-area-inset-bottom));
 }
 
 @supports (height: 1svh) {
@@ -185,19 +196,19 @@
 }
 
 .details .section__eyebrow {
-  margin-bottom: clamp(1rem, calc(5 * var(--vh)), 4rem);
+  margin-bottom: clamp(1rem, calc(3 * var(--vh)), 3rem);
 }
 
 .details .details__long {
-  margin-top: clamp(1.25rem, calc(4.5 * var(--vh)), 3.5rem);
+  margin-top: clamp(1.25rem, calc(3 * var(--vh)), 2.5rem);
 }
 
 .details .section__divider {
-  margin-block: clamp(3rem, calc(10 * var(--vh)), 8rem);
+  margin-block: clamp(2.25rem, calc(6 * var(--vh)), 6rem);
 }
 
 .details .details__address {
-  margin-bottom: clamp(2rem, calc(6.5 * var(--vh)), 5rem);
+  margin-bottom: clamp(1.75rem, calc(4.5 * var(--vh)), 4rem);
 }
 
 /* ---------- RSVP ---------- */
@@ -207,6 +218,10 @@
   font-style: italic;
   font-size: clamp(1.2rem, 4.5vw, 1.5rem);
   color: var(--gold-300);
+}
+
+.rsvp__intro p {
+  margin: 0;
 }
 
 .rsvp__form {

@@ -17,7 +17,7 @@ export function initRevealOnScroll(root = document) {
         }
       }
     },
-    { rootMargin: '0px 0px -12% 0px' },
+    { rootMargin: '0px 0px -4% 0px' },
   );
   items.forEach((el) => io.observe(el));
 }

@@ -9,10 +9,15 @@ export const couple = {
 export const wedding = {
   // Year, month (1-12), day.
   date: { year: 2027, month: 8, day: 29 },
+  // Start time, 24-hour clock.
+  time: '17:30',
+  // Last day to reply, shown above the RSVP form.
+  replyBy: { year: 2027, month: 7, day: 15 },
   venue: {
     // Optional venue name shown above the address (leave '' to hide).
-    name: '',
+    name: 'Villa Petrolini',
     address: 'Via Selva Ferentina 2',
+    town: 'Castel Gandolfo',
   },
 };
 
