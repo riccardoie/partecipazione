@@ -8,6 +8,7 @@
 export const translations = {
   it: {
     'meta.title': 'Partecipazione di matrimonio',
+    'stage.open': 'Apri l’invito',
     'hint.scroll': 'Scorri',
     'hero.eyebrow': 'Ci sposiamo',
     'date.eyebrow': 'Vi aspettiamo',
@@ -42,6 +43,7 @@ export const translations = {
   },
   no: {
     'meta.title': 'Bryllupsinvitasjon',
+    'stage.open': 'Åpne invitasjonen',
     'hint.scroll': 'Bla ned',
     'hero.eyebrow': 'Vi gifter oss',
     'date.eyebrow': 'Vi håper du vil feire med oss',
@@ -76,6 +78,7 @@ export const translations = {
   },
   en: {
     'meta.title': 'Wedding invitation',
+    'stage.open': 'Open the invitation',
     'hint.scroll': 'Scroll',
     'hero.eyebrow': "We're getting married",
     'date.eyebrow': 'Join us on',

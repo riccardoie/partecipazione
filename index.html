@@ -7,6 +7,11 @@
     <meta name="theme-color" content="#050b1f" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Wedding invitation</title>
+    <!-- Refreshing always starts again at the closed drapes. Set here because
+         the browser may restore the old scroll position before main.js runs. -->
+    <script>
+      history.scrollRestoration = 'manual';
+    </script>
     <!-- Link preview (WhatsApp, iMessage…). Same for every language; apps don't run
          the page's scripts, so keep this in step with src/config.js by hand. -->
     <meta name="description" content="29 · 08 · 2027, Castel Gandolfo" />
@@ -35,7 +40,7 @@
               decoding="async"
             />
           </div>
-          <section class="hero" id="hero">
+          <section class="hero" id="hero" tabindex="-1">
             <p class="hero__eyebrow" data-i18n="hero.eyebrow">We're getting married</p>
             <h1 class="hero__names" id="names">
               <span class="hero__name" data-couple="first"></span>
@@ -54,6 +59,12 @@
           <div class="drape drape--right">
             <canvas class="drape__stars"></canvas>
           </div>
+        </div>
+
+        <div class="opener">
+          <button class="button opener__button" id="open-drapes" type="button" data-i18n="stage.open">
+            Open the invitation
+          </button>
         </div>
 
         <p class="scroll-hint" aria-hidden="true">

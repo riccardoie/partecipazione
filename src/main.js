@@ -45,8 +45,13 @@ const reveal = initReveal({
   hero: document.getElementById('hero'),
 });
 
-// Scroll draws the drapes aside; near the end a shooting star writes the names.
-initDrapes(stage, (p) => {
-  starfield.setProgress(p);
-  reveal.setProgress(p);
+// The button draws the drapes aside; near the end a shooting star writes the names.
+initDrapes({
+  stage,
+  button: document.getElementById('open-drapes'),
+  main: document.getElementById('app'),
+  onProgress(p) {
+    starfield.setProgress(p);
+    reveal.setProgress(p);
+  },
 });

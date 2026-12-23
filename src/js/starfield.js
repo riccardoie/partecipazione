@@ -250,7 +250,7 @@ class SkyCanvas {
    * Cut the drape into vertical slices along its fold creases. While the
    * drape opens, the slices are only moved with CSS transforms (slide,
    * skew, overlap), which the browser composites on the GPU: nothing is
-   * redrawn during the scroll.
+   * redrawn while they move.
    */
   buildSlices() {
     this.host.querySelector('.drape__slices')?.remove();
@@ -528,7 +528,7 @@ export function initStarfield(canvases) {
 
   const skies = canvases.map((c) => new SkyCanvas(c, sprites));
 
-  // Springs give the cloth weight: the rod follows the scroll closely,
+  // Springs give the cloth weight: the rod follows the opening closely,
   // the hem follows the rod loosely and swings a little when it stops.
   const motion = { target: 0, top: 0, topV: 0, bot: 0, botV: 0 };
   let rafId = 0;

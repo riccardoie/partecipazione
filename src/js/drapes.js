@@ -1,57 +1,74 @@
 /**
- * Maps scroll position inside the stage to a 0..1 progress value and
- * exposes it as the CSS custom property --p on the few elements that use
- * it (not on the stage: a custom property on an ancestor makes the browser
- * restyle the whole subtree on every scroll frame).
+ * Opens the drapes when the guest presses the button. The page stays locked
+ * on the closed drapes until then, and starts there again on every load.
  *
- * @param {HTMLElement} stage
- * @param {(progress: number) => void} [onProgress]
+ * The opening is a timed 0..1 progress value, exposed as the CSS custom
+ * property --p on the scene behind the drapes (not on the stage: a custom
+ * property on an ancestor makes the browser restyle the whole subtree on
+ * every frame).
  */
-export function initDrapes(stage, onProgress) {
-  let ticking = false;
-  let last = -1;
-  const targets = stage.querySelectorAll('.stage__behind, .scroll-hint');
 
-  // Cached geometry: reading layout (getBoundingClientRect) on every scroll
-  // frame can force a synchronous layout. Refreshed on resize.
-  let stageTop = 0;
-  let scrollable = 1;
-  function measure() {
-    stageTop = stage.offsetTop;
-    scrollable = stage.offsetHeight - window.innerHeight;
+const DURATION = 3000; // ms
+
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+/**
+ * @param {object} o
+ * @param {HTMLElement} o.stage
+ * @param {HTMLButtonElement} o.button
+ * @param {HTMLElement} o.main                    content below the stage
+ * @param {(progress: number) => void} o.onProgress
+ */
+export function initDrapes({ stage, button, main, onProgress }) {
+  const root = document.documentElement;
+  const behind = stage.querySelector('.stage__behind');
+  const hero = stage.querySelector('.hero');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setProgress(p) {
+    behind.style.setProperty('--p', p.toFixed(3));
+    onProgress(p);
   }
 
-  // Scroll used for opening; the remainder holds the revealed scene still.
-  const OPEN_PORTION = 0.85;
-
-  const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-
-  function update() {
-    ticking = false;
-    const raw = scrollable > 0 ? (window.scrollY - stageTop) / scrollable : 1;
-    const t = Math.min(Math.max(raw / OPEN_PORTION, 0), 1);
-    const p = Math.round(easeInOut(t) * 1000) / 1000;
-
-    if (p === last) return;
-    last = p;
-
-    for (const el of targets) el.style.setProperty('--p', String(p));
-    stage.classList.toggle('is-open', p >= 1);
-    onProgress?.(p);
+  function setLocked(locked) {
+    root.classList.toggle('is-locked', locked);
+    // Keeps the keyboard and screen readers out of what can't be seen yet.
+    behind.inert = locked;
+    main.inert = locked;
   }
 
-  function requestUpdate() {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(update);
+  function finish() {
+    setProgress(1);
+    setLocked(false);
+    stage.classList.add('is-open');
+    // The button is gone, so hand the focus on to what it revealed.
+    hero.focus({ preventScroll: true });
+  }
+
+  function open() {
+    button.disabled = true;
+    stage.classList.add('is-opening');
+    if (reducedMotion.matches) {
+      finish();
+      return;
     }
+    const start = performance.now();
+    requestAnimationFrame(function frame(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / DURATION));
+      if (t >= 1) {
+        finish();
+        return;
+      }
+      setProgress(easeInOut(t));
+      requestAnimationFrame(frame);
+    });
   }
 
-  window.addEventListener('scroll', requestUpdate, { passive: true });
-  window.addEventListener('resize', () => {
-    measure();
-    requestUpdate();
-  });
-  measure();
-  update();
+  window.scrollTo(0, 0);
+  setLocked(true);
+  setProgress(0);
+  button.addEventListener('click', open, { once: true });
+
+  // The hint that there is more below has done its job after the first scroll.
+  window.addEventListener('scroll', () => stage.classList.add('is-scrolled'), { once: true, passive: true });
 }

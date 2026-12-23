@@ -1,19 +1,28 @@
 /*
- * Scroll-driven curtain reveal: the drapes are drawn aside, gathering
- * toward the wings. JS sets --p on .stage: 0 = closed, 1 = fully open.
+ * Curtain reveal: at the press of a button the drapes are drawn aside,
+ * gathering toward the wings. JS sets --p on .stage__behind: 0 = closed,
+ * 1 = fully open (see drapes.js).
  * The cloth itself is drawn on the drape canvases (see starfield.js).
  */
 
 .stage {
   --p: 0;
   position: relative;
-  /* Scroll distance used to open the drapes, plus one screen of viewport. */
-  height: 320vh;
+}
+
+/* No scrolling until the drapes are open. */
+.is-locked {
+  overflow: hidden;
+  /* Keeps the page from shifting sideways when the scrollbar appears. */
+  scrollbar-gutter: stable;
+}
+
+.is-locked .stage {
+  touch-action: none;
 }
 
 .stage__viewport {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
@@ -75,7 +84,7 @@
 /*
  * While opening, the flat canvas is swapped for slices cut along the folds.
  * JS only changes their transform/opacity, which the GPU composites without
- * repainting, so scrolling stays smooth on phones.
+ * repainting, so the opening stays smooth on phones.
  */
 .drape__slices {
   position: absolute;
@@ -161,7 +170,61 @@
   background: linear-gradient(270deg, rgba(2, 5, 16, 0.4), transparent);
 }
 
+/* ---------- Button on the closed drapes ---------- */
+
+.opener {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: 1.5rem 1.5rem calc(9vh + env(safe-area-inset-bottom));
+  padding-bottom: calc(9svh + env(safe-area-inset-bottom));
+  transition:
+    opacity 0.5s ease,
+    visibility 0s 0.5s;
+}
+
+.is-opening .opener {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* .opener prefix: outranks the general .button styles, which load later. */
+.opener .opener__button {
+  justify-content: center;
+  padding: 1.15rem clamp(1.1rem, 6vw, 2rem);
+  font-family: inherit;
+  font-size: clamp(0.9rem, 4.4vw, 1.1rem);
+  letter-spacing: 0.17em;
+  white-space: nowrap;
+  cursor: pointer;
+  /* Solid enough to read over the stars and folds. */
+  background: rgba(7, 14, 38, 0.82);
+  animation: opener-glow 3s ease-in-out infinite;
+}
+
+.opener .opener__button:hover,
+.opener .opener__button:focus-visible {
+  background: rgba(38, 38, 52, 0.92);
+}
+
+@keyframes opener-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(212, 175, 55, 0.5);
+  }
+}
+
+.hero:focus {
+  outline: none;
+}
+
 /* ---------- Scroll hint ---------- */
+
+/* Appears once the names are written, until the guest scrolls. */
 
 .scroll-hint {
   position: absolute;
@@ -173,13 +236,24 @@
   align-items: center;
   gap: 0.6rem;
   transform: translateX(-50%);
-  opacity: calc(1 - var(--p) * 6);
+  opacity: 0;
+  transition: opacity 0.6s ease;
   color: var(--gold-300);
   font-size: 0.85rem;
   letter-spacing: 0.4em;
   text-transform: uppercase;
   text-shadow: 0 0 10px rgba(5, 11, 31, 0.9);
   pointer-events: none;
+}
+
+.is-open .scroll-hint {
+  opacity: 1;
+  transition: opacity 1.2s ease 2.6s;
+}
+
+.is-open.is-scrolled .scroll-hint {
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
 .scroll-hint__label {
@@ -209,7 +283,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-hint__arrow {
+  .scroll-hint__arrow,
+  .opener .opener__button {
     animation: none;
   }
 }
