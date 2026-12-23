@@ -1,6 +1,7 @@
 /**
  * "Add to calendar": the event as an .ics file (iPhone, Mac, Outlook) and as
- * a Google Calendar link (Android, which often doesn't open .ics files).
+ * a link that opens the Google Calendar app (Android, which often doesn't open
+ * .ics files).
  *
  * The .ics files are written at build time from the same config as the page
  * (see vite.config.js), one per language. A real file is used rather than one
@@ -82,16 +83,33 @@ export function toGoogleUrl(lang) {
     location: event.location,
     details: event.url,
   });
-  return `https://calendar.google.com/calendar/render?${params}`;
+  // %20 rather than + for spaces, so no app shows the plus signs.
+  return `https://calendar.google.com/calendar/render?${params.toString().replaceAll('+', '%20')}`;
 }
+
+/**
+ * The same link addressed to the Google Calendar app. A plain https link opens
+ * the website instead. Browsers go to the website by themselves when the app
+ * isn't installed (browser_fallback_url).
+ */
+export function toAndroidAppUrl(lang) {
+  const url = toGoogleUrl(lang);
+  return (
+    `intent://${url.slice('https://'.length)}#Intent;scheme=https;package=com.google.android.calendar;` +
+    `S.browser_fallback_url=${encodeURIComponent(url)};end`
+  );
+}
+
+// Browsers built into other apps (Instagram, Facebook…) can't open app links.
+const isInAppBrowser = (userAgent) => /; wv\)|FBAN|FBAV|Instagram/i.test(userAgent);
 
 /** @param {{ link: HTMLAnchorElement | null, lang: string }} opts */
 export function initCalendar({ link, lang }) {
   if (!link) return;
-  if (/Android/i.test(navigator.userAgent)) {
-    link.href = toGoogleUrl(lang);
-    link.target = '_blank';
-    link.rel = 'noopener';
+  const { userAgent } = navigator;
+  if (/Android/i.test(userAgent)) {
+    // Same tab: a new one would be left behind empty once the app opens.
+    link.href = isInAppBrowser(userAgent) ? toGoogleUrl(lang) : toAndroidAppUrl(lang);
   } else {
     link.href = `${import.meta.env.BASE_URL}${icsFileName(lang)}`;
   }
