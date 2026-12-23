@@ -55,8 +55,10 @@ body {
 
 .hero__eyebrow {
   margin: 0 0 0.5rem;
-  font-size: 0.95rem;
-  letter-spacing: 0.35em;
+  /* Sized so the longest translation stays on one line on phones. */
+  font-size: clamp(0.95rem, 4.9vw, 1.6rem);
+  line-height: 1.4;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--gold-400);
 }

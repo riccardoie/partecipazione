@@ -26,8 +26,11 @@
 
 .section__eyebrow {
   margin: 0 0 1rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.4em;
+  font-size: clamp(1.25rem, 5vw, 1.6rem);
+  line-height: 1.4;
+  letter-spacing: 0.25em;
+  /* Longer translations wrap onto two even lines on phones. */
+  text-wrap: balance;
   text-transform: uppercase;
   color: var(--gold-400);
 }
