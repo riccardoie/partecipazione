@@ -163,3 +163,4 @@ vite.config.ts.timestamp-*
 /public/photos/*.jpeg
 /public/photos/*.jpg
 /public/photos/*.heic
+!/public/photos/link-preview.jpg
