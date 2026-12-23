@@ -158,3 +158,8 @@ vite.config.ts.timestamp-*
 
 # JetBrains IDE
 .idea/
+
+# Original photos; only the resized .webp versions are published
+/public/photos/*.jpeg
+/public/photos/*.jpg
+/public/photos/*.heic

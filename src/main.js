@@ -6,6 +6,7 @@ import '@fontsource/great-vibes/400.css';
 import './styles/base.css';
 import './styles/drapes.css';
 import './styles/reveal.css';
+import './styles/heroPhoto.css';
 import './styles/sections.css';
 import './styles/gallery.css';
 

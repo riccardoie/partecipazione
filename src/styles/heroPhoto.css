@@ -1,0 +1,131 @@
+/*
+ * Photo behind the names on the first page, tinted night blue and blended
+ * into the starry sky.
+ */
+
+.hero-photo {
+  position: absolute;
+}
+
+.hero-photo img {
+  display: block;
+  object-fit: cover;
+}
+
+.hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.stage .hero {
+  position: relative;
+}
+
+.hero__eyebrow {
+  text-shadow: 0 0 12px rgba(5, 11, 31, 0.9);
+}
+
+/* Portrait screens: the photo fills the bottom of the page. Its sunset glows
+   on upward into the night sky, where the names are written. */
+@media not all and (min-aspect-ratio: 1/1) {
+  .hero-photo {
+    /* Visible width of the 2048x1365 photo, measured from its right edge.
+       Larger shows more of the scene and makes the couple smaller. */
+    --crop: 1500;
+    /* Bleeds past the sides: the scene is slightly scaled down while opening. */
+    inset: 0 -4%;
+    -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 16%);
+    mask-image: linear-gradient(0deg, transparent 0, #000 16%);
+  }
+
+  .hero-photo img {
+    --fade: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.25) 7%, rgba(0, 0, 0, 0.75) 17%, #000 26%);
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    aspect-ratio: var(--crop) / 1365;
+    max-height: 62%;
+    object-position: 100% 0;
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+  }
+
+  /* The photo's own sky colour, carried on above its top edge and turning
+     from sunset through dusky violet into the night. */
+  .hero-photo::before {
+    content: '';
+    position: absolute;
+    inset: 28% 0 20%;
+    background: linear-gradient(
+      180deg,
+      rgba(70, 78, 140, 0) 0,
+      rgba(84, 86, 146, 0.14) 14%,
+      rgba(122, 108, 150, 0.3) 28%,
+      rgba(176, 146, 150, 0.44) 40%,
+      rgba(226, 194, 156, 0.58) 52%,
+      rgba(240, 212, 160, 0.62) 100%
+    );
+  }
+
+  .hero-photo::after {
+    background: linear-gradient(0deg, rgba(5, 11, 31, 0.7) 0%, rgba(5, 11, 31, 0.3) 30%, rgba(5, 11, 31, 0.4) 60%, transparent 100%);
+  }
+
+  .stage .hero {
+    align-content: start;
+    padding-top: 17vh;
+    padding-top: 17svh;
+  }
+}
+
+/* Landscape screens: the whole picture, fading out on all sides. */
+@media (min-aspect-ratio: 1/1) {
+  .hero-photo {
+    --fade: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.35) 7%, rgba(0, 0, 0, 0.8) 17%, #000 28%, #000 50%, transparent 97%);
+    --fade-sides: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, 0.2) 5%, rgba(0, 0, 0, 0.75) 13%, #000 20%, #000 82%, rgba(0, 0, 0, 0.75) 89%, rgba(0, 0, 0, 0.2) 96%, transparent 100%);
+    inset: 0;
+    margin-inline: auto;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 2048 / 1365;
+    -webkit-mask-image: var(--fade), var(--fade-sides);
+    mask-image: var(--fade), var(--fade-sides);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  .hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-position: 50% 15%;
+  }
+
+  /* The names overlap the picture here, so it darkens sooner behind them. */
+  .hero-photo::after {
+    background: linear-gradient(180deg, rgba(5, 11, 31, 0.45) 0%, rgba(5, 11, 31, 0.3) 40%, rgba(5, 11, 31, 0.78) 68%, rgba(5, 11, 31, 0.85) 100%);
+  }
+
+  .stage .hero {
+    align-content: end;
+    padding-bottom: 9vh;
+    padding-bottom: 9svh;
+  }
+}
+
+/* Phones held sideways: smaller names, so they stay clear of the faces. */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .stage .hero {
+    padding-bottom: 5vh;
+    padding-bottom: 5svh;
+  }
+
+  .hero__eyebrow {
+    margin-bottom: 0;
+    font-size: 0.95rem;
+  }
+
+  .hero__names {
+    font-size: 3rem;
+  }
+}
