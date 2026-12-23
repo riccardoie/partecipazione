@@ -6,11 +6,18 @@ export const couple = {
   second: 'Riccardo',
 };
 
+// Public address of the page, added to calendar events.
+export const siteUrl = 'https://riccardoie.github.io/partecipazione/';
+
 export const wedding = {
   // Year, month (1-12), day.
   date: { year: 2027, month: 8, day: 29 },
   // Start time, 24-hour clock.
   time: '17:30',
+  // Italy's summer time on that date, and how long the calendar event lasts
+  // (6.5 hours: until midnight).
+  utcOffset: '+02:00',
+  durationHours: 6.5,
   // Last day to reply, shown above the RSVP form.
   replyBy: { year: 2027, month: 7, day: 15 },
   venue: {

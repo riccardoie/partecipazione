@@ -140,6 +140,27 @@
   display: block;
 }
 
+/* Stacked at equal width on phones, side by side when there is room. */
+.details__actions {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 100%;
+}
+
+.details__actions .button {
+  justify-content: center;
+  padding-inline: 1.4rem;
+  letter-spacing: 0.18em;
+}
+
+@media (min-width: 640px) {
+  .details__actions {
+    flex-direction: row;
+    gap: 1.25rem;
+  }
+}
+
 /* Gold outline button. */
 .button {
   display: inline-flex;

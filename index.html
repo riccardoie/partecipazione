@@ -80,15 +80,26 @@
           <p class="section__eyebrow reveal-on-scroll" data-i18n="venue.eyebrow">Where</p>
           <p class="details__venue-name reveal-on-scroll" id="venue-name" style="--i: 1" hidden></p>
           <address class="details__address reveal-on-scroll" id="venue-address" style="--i: 1"></address>
-          <a class="button reveal-on-scroll" id="venue-map" href="#" target="_blank" rel="noopener" style="--i: 2">
-            <svg class="button__icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
-                fill="currentColor"
-              />
-            </svg>
-            <span data-i18n="venue.map">Open in Maps</span>
-          </a>
+          <div class="details__actions">
+            <a class="button reveal-on-scroll" id="venue-map" href="#" target="_blank" rel="noopener" style="--i: 2">
+              <svg class="button__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span data-i18n="venue.map">Open in Maps</span>
+            </a>
+            <a class="button reveal-on-scroll" id="add-to-calendar" href="#" style="--i: 3">
+              <svg class="button__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 8h14v10H5V10Zm6 1.5v2.5H8.5v2H11v2.5h2V16h2.5v-2H13v-2.5h-2Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span data-i18n="calendar.add">Add to calendar</span>
+            </a>
+          </div>
         </div>
       </section>
 

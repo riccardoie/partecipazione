@@ -24,6 +24,13 @@ Text is picked from the browser's preferred languages: Italian, Norwegian
 `?lang=no` or `?lang=en` to the URL to force a language. Translations live
 in `src/js/i18n.js`; mark an element with `data-i18n="key"` to translate it.
 
+## Event details
+
+Date, time, venue and reply-by date live in `src/config.js`. The calendar
+files behind "Add to calendar" (`wedding-it.ics` etc.) are generated from it on
+every build. The link preview is not: update the `og:` tags in `index.html` and
+`public/photos/link-preview.jpg` by hand if the date or place changes.
+
 ## RSVP (EmailJS)
 
 Replies are emailed through [EmailJS](https://www.emailjs.com); there is no
