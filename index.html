@@ -118,10 +118,14 @@
         <div class="section__inner">
           <p class="section__eyebrow reveal-on-scroll" id="gallery-title" data-i18n="gallery.eyebrow">The two of us</p>
           <p class="gallery__story reveal-on-scroll" style="--i: 1" data-i18n="gallery.story">Classmates, travel mates, soulmates.</p>
-          <!-- Filled in by js/gallery.js: one star per photo, joined by lines. -->
-          <div class="constellation" id="constellation">
-            <div class="constellation__lines" aria-hidden="true"></div>
-            <ol class="constellation__stars"></ol>
+          <!-- Filled in by js/gallery.js: one Polaroid per photo. -->
+          <div class="pile" id="pile">
+            <ol class="pile__cards"></ol>
+          </div>
+          <div class="pile__controls reveal-on-scroll" style="--i: 2">
+            <button class="pile__btn" id="pile-prev" type="button" data-i18n-label="gallery.prev"><span aria-hidden="true">‹</span></button>
+            <span class="pile__dots" id="pile-dots" aria-hidden="true"></span>
+            <button class="pile__btn" id="pile-next" type="button" data-i18n-label="gallery.next"><span aria-hidden="true">›</span></button>
           </div>
         </div>
 

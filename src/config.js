@@ -29,12 +29,12 @@ export const wedding = {
 };
 
 /**
- * Our story: the photos of the constellation, oldest first. It ends with the
- * wedding date, added by itself. Files live in public/photos as <name>-700.webp
+ * Our story: the pile of Polaroids, oldest on top. The last card is the wedding
+ * date, added by itself. Files live in public/photos as <name>-700.webp
  * and <name>-1400.webp; width/height are the 1400 version's.
  *
- * `focus` is the part of the photo to centre in the round frame (as in CSS
- * object-position) and `zoom` enlarges it. Without a `name` the frame is empty.
+ * `focus` is the part of the photo to centre in the frame (as in CSS
+ * object-position). Without a `name` the frame is empty.
  */
 export const story = [
   {
@@ -46,8 +46,7 @@ export const story = [
     name: 'paris',
     width: 934,
     height: 1400,
-    focus: '50% 62%',
-    zoom: 1.35,
+    focus: '50% 40%',
     year: '20??',
     text: { it: 'Parigi', no: 'Paris', en: 'Paris' },
     alt: {
@@ -60,8 +59,7 @@ export const story = [
     name: 'sunset-terrace',
     width: 1050,
     height: 1400,
-    focus: '50% 25%',
-    zoom: 1.35,
+    focus: '50% 40%',
     year: '20??',
     text: { it: 'Un tramonto sul mare', no: 'Solnedgang ved havet', en: 'Sunset by the sea' },
     alt: {
@@ -74,8 +72,7 @@ export const story = [
     name: 'sunset-selfie',
     width: 1400,
     height: 1050,
-    focus: '58% 50%',
-    zoom: 1,
+    focus: '54% 50%',
     year: '20??',
     text: { it: 'Il grande sì', no: 'Det store ja-et', en: 'The big yes' },
     alt: {

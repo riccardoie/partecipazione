@@ -1,7 +1,7 @@
 /**
- * Our story as a constellation: every photo in config is a star, joined by
- * lines that lead to the wedding date. Tapping a photo opens a full-screen
- * viewer (<dialog>) with previous/next, swipe and keyboard.
+ * Our story as a pile of Polaroids, built from config. Swiping the top one
+ * aside (or the arrows) puts it at the bottom and shows the next. Tapping it
+ * opens a full-screen viewer (<dialog>) with previous/next, swipe and keyboard.
  */
 
 import { story, wedding } from '../config.js';
@@ -13,6 +13,17 @@ const pad = (n) => String(n).padStart(2, '0');
 // Four-pointed star.
 const STAR = 'M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z';
 
+// How each card lies on the pile: turned (degrees) and shifted (% of its size).
+const REST = [
+  [-3, 0, 0],
+  [4, 1.5, -1],
+  [-5.5, -1.5, 1],
+  [2.5, 1, 1.5],
+  [-2, -1, -1.5],
+  [5.5, 0.5, 0.5],
+];
+const SWIPE = 60; // px a card must be dragged to leave the pile
+
 const create = (tag, className, text = '') => {
   const el = document.createElement(tag);
   el.className = className;
@@ -21,46 +32,45 @@ const create = (tag, className, text = '') => {
 };
 
 /**
- * @param {{ sky: HTMLElement, dialog: HTMLDialogElement, lang: string, t: (key: string) => string }} opts
+ * @param {{ section: HTMLElement, dialog: HTMLDialogElement, lang: string, t: (key: string) => string }} opts
  */
-export function initGallery({ sky, dialog, lang, t }) {
-  if (!sky) return;
+export function initGallery({ section, dialog, lang, t }) {
+  if (!section) return;
 
   const photos = story.filter((stop) => stop.name);
   const inLang = (texts) => texts[lang] ?? texts.en ?? '';
   const altOf = (photo) => inLang(photo.alt);
-  const list = sky.querySelector('.constellation__stars');
-  sky.style.setProperty('--n', story.length);
+  const list = section.querySelector('.pile__cards');
 
-  /** Adds a star, alternating left and right, with its words beside it. */
-  function addStar(star, title, text) {
-    const li = create('li', 'constellation__stop');
-    li.style.setProperty('--i', list.children.length);
-    const caption = create('p', 'constellation__caption');
-    caption.append(create('span', 'constellation__year', title), create('span', 'constellation__text', text));
-    li.append(star, caption);
+  function addCard(picture, text, year) {
+    const li = create('li', 'polaroid');
+    const caption = create('p', 'polaroid__caption');
+    caption.append(create('span', 'polaroid__text', text));
+    if (year) caption.append(create('span', 'polaroid__year', year));
+    picture.classList.add('polaroid__picture');
+    li.append(picture, caption);
     list.append(li);
-    return li;
   }
 
   for (const stop of story) {
-    const star = create(stop.name ? 'button' : 'span', 'constellation__star');
+    const picture = create(stop.name ? 'button' : 'span', stop.name ? '' : 'is-empty');
     if (stop.name) {
-      star.type = 'button';
-      star.setAttribute('aria-label', `${t('gallery.open')}: ${altOf(stop)}`);
-      star.addEventListener('click', () => open(photos.indexOf(stop)));
-      star.append(createImage(stop, altOf(stop)));
+      picture.type = 'button';
+      picture.setAttribute('aria-label', `${t('gallery.open')}: ${altOf(stop)}`);
+      picture.addEventListener('click', () => open(photos.indexOf(stop)));
+      picture.append(createImage(stop, altOf(stop)));
     }
-    addStar(star, stop.year, inLang(stop.text));
+    addCard(picture, inLang(stop.text), stop.year);
   }
 
+  // The last card: the wedding day, on a night sky.
   const { day, month, year } = wedding.date;
-  const last = create('span', 'constellation__star');
-  last.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" /></svg>`;
-  addStar(last, `${pad(day)} · ${pad(month)} · ${year}`, t('gallery.next-chapter')).classList.add('is-last');
+  const sky = create('span', 'is-sky');
+  sky.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" /></svg>`;
+  sky.append(create('span', 'polaroid__date', `${pad(day)} · ${pad(month)} · ${year}`));
+  addCard(sky, t('gallery.next-chapter'));
 
-  drawLines(sky);
-  lightUp(sky);
+  initPile(section, [...list.children]);
 
   if (!dialog || typeof dialog.showModal !== 'function') return;
 
@@ -123,61 +133,164 @@ export function initGallery({ sky, dialog, lang, t }) {
   );
 }
 
-function createImage({ name, width, height, focus, zoom }, alt) {
+function createImage({ name, width, height, focus }, alt) {
   const img = document.createElement('img');
   img.src = src(name, 700);
-  img.srcset = `${src(name, 700)} ${width / 2}w, ${src(name, 1400)} ${width}w`;
-  // About the frame's size, times how much wider than the frame the photo is.
-  img.sizes = `${Math.round(150 * zoom * Math.max(1, width / height))}px`;
+  const longest = Math.max(width, height);
+  img.srcset = [700, 1400].map((size) => `${src(name, size)} ${Math.round((width * size) / longest)}w`).join(', ');
+  // About the frame's width; more when a wide photo is cropped at the sides.
+  img.sizes = `${Math.round(280 * Math.max(1, (width / height) * 1.2))}px`;
   img.width = width;
   img.height = height;
   img.alt = alt;
   img.loading = 'lazy';
   img.decoding = 'async';
+  img.draggable = false;
   img.style.objectPosition = focus;
-  img.style.transformOrigin = focus;
-  img.style.transform = `scale(${zoom})`;
   return img;
 }
 
-/** Joins each star to the next, and keeps up when the layout changes. */
-function drawLines(sky) {
-  const stars = [...sky.querySelectorAll('.constellation__star')];
-  const lines = stars.slice(1).map((_, i) => {
-    const line = create('span', 'constellation__line');
-    line.style.setProperty('--i', i);
-    return line;
-  });
-  sky.querySelector('.constellation__lines').append(...lines);
+/** @param {HTMLElement[]} cards from top to bottom */
+function initPile(section, cards) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const order = [...cards];
+  const dots = cards.map(() => create('span', 'pile__dot'));
+  section.querySelector('#pile-dots').append(...dots);
+  let moving = false;
+  let touched = false;
 
-  const centre = (el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 });
-  function place() {
-    const points = stars.map(centre);
-    lines.forEach((line, i) => {
-      const [a, b] = [points[i], points[i + 1]];
-      line.style.left = `${a.x}px`;
-      line.style.top = `${a.y}px`;
-      line.style.width = `${Math.hypot(b.x - a.x, b.y - a.y)}px`;
-      line.style.setProperty('--angle', `${Math.atan2(b.y - a.y, b.x - a.x)}rad`);
+  const rests = new Map(
+    cards.map((card, i) => {
+      const [turn, x, y] = REST[i % REST.length];
+      return [card, { turn, css: `translate(${x}%, ${y}%) rotate(${turn}deg)` }];
+    }),
+  );
+  const aside = (card, side) => `translate(${side * 125}%, 4%) rotate(${rests.get(card).turn + side * 14}deg)`;
+
+  function arrange() {
+    order.forEach((card, depth) => {
+      card.style.zIndex = String(cards.length - depth);
+      card.style.transform = rests.get(card).css;
+      card.inert = depth > 0;
     });
+    cards.forEach((card, i) => dots[i].classList.toggle('is-current', card === order[0]));
   }
-  place();
-  if ('ResizeObserver' in window) new ResizeObserver(place).observe(sky);
-}
 
-/** The stars light up one after the other once they scroll into view. */
-function lightUp(sky) {
+  /** Out to one side, then back in at its new place in the pile. */
+  async function move(card, side, reorder, from = rests.get(card).css) {
+    if (moving) return;
+    touched = true;
+    if (reducedMotion.matches || !card.animate) {
+      reorder();
+      arrange();
+      return;
+    }
+    moving = true;
+    const out = aside(card, side);
+    const leaving = card.animate([{ transform: from }, { transform: out }], {
+      duration: 260,
+      easing: 'ease-in',
+      fill: 'forwards',
+    });
+    await leaving.finished;
+    reorder();
+    arrange();
+    card.animate([{ transform: out }, { transform: rests.get(card).css }], { duration: 380, easing: 'ease-out' });
+    leaving.cancel();
+    moving = false;
+  }
+
+  const next = (side = -1, from) => move(order[0], side, () => order.push(order.shift()), from);
+  const previous = () => move(order.at(-1), -1, () => order.unshift(order.pop()));
+  section.querySelector('#pile-next').addEventListener('click', () => next());
+  section.querySelector('#pile-prev').addEventListener('click', previous);
+
+  for (const card of cards) {
+    // Vertical drags are left to the browser (touch-action), to scroll the page.
+    let start = null;
+    let dx = 0;
+    const dragged = () => `translate(${dx}px, 0) rotate(${rests.get(card).turn + dx * 0.04}deg)`;
+
+    card.addEventListener('pointerdown', (e) => {
+      if (moving || e.button !== 0 || card !== order[0]) return;
+      start = e.clientX;
+      dx = 0;
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (start === null) return;
+      const x = e.clientX - start;
+      if (dx === 0 && Math.abs(x) < 8) return;
+      if (dx === 0) card.setPointerCapture(e.pointerId);
+      touched = true;
+      dx = x || 1;
+      card.style.transform = dragged();
+    });
+    const release = (e) => {
+      if (start === null) return;
+      start = null;
+      if (dx === 0) return;
+      if (e.type === 'pointerup' && Math.abs(dx) > SWIPE) {
+        next(Math.sign(dx), dragged());
+      } else {
+        const from = dragged();
+        arrange();
+        card.animate?.([{ transform: from }, { transform: rests.get(card).css }], { duration: 250, easing: 'ease-out' });
+      }
+    };
+    card.addEventListener('pointerup', release);
+    card.addEventListener('pointercancel', release);
+    // A drag that ends on the photo is not a tap.
+    card.addEventListener(
+      'click',
+      (e) => {
+        if (dx !== 0) e.stopPropagation();
+        dx = 0;
+      },
+      true,
+    );
+  }
+
+  arrange();
+
+  /** The cards drop onto the pile, then the top one shows it can be swiped. */
+  function deal() {
+    section.classList.add('is-dealt');
+    if (reducedMotion.matches || !cards[0].animate) return;
+    [...order].reverse().forEach((card, i) => {
+      const { turn, css } = rests.get(card);
+      card.animate(
+        [
+          { opacity: 0, transform: `translate(0, -45%) rotate(${turn * 4}deg) scale(1.15)` },
+          { opacity: 1, offset: 0.4 },
+          { opacity: 1, transform: css },
+        ],
+        { duration: 650, delay: i * 200, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'backwards' },
+      );
+    });
+    setTimeout(
+      () => {
+        if (touched) return;
+        const { turn, css } = rests.get(order[0]);
+        order[0].animate([{ transform: css }, { transform: `translate(-13%, 0) rotate(${turn - 5}deg)` }, { transform: css }], {
+          duration: 900,
+          easing: 'ease-in-out',
+        });
+      },
+      cards.length * 200 + 1200,
+    );
+  }
+
   if (!('IntersectionObserver' in window)) {
-    sky.classList.add('is-lit');
+    deal();
     return;
   }
   const io = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
-      sky.classList.add('is-lit');
+      deal();
     },
     { threshold: 0.4 },
   );
-  io.observe(sky);
+  io.observe(section.querySelector('#pile'));
 }
