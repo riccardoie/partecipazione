@@ -79,7 +79,8 @@
   will-change: transform;
 }
 
-.is-dealt .polaroid {
+/* Cards deep in the pile can't be seen and are left out. */
+.is-dealt .polaroid:not(.is-buried) {
   visibility: visible;
 }
 
@@ -114,12 +115,6 @@ button.polaroid__picture:focus-visible {
   height: 100%;
   object-fit: cover;
   -webkit-user-drag: none;
-}
-
-/* No photo yet. */
-.polaroid__picture.is-empty {
-  border: 2px dashed var(--gold-500);
-  background: rgba(10, 20, 51, 0.12);
 }
 
 /* The wedding day. */
@@ -184,7 +179,7 @@ button.polaroid__picture:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
+  gap: min(1.1rem, 3vw);
   margin-top: calc(1 * var(--vh));
 }
 
@@ -211,12 +206,12 @@ button.polaroid__picture:focus-visible {
 
 .pile__dots {
   display: flex;
-  gap: 0.6rem;
+  gap: min(0.4rem, 1.6vw);
 }
 
 .pile__dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: rgba(243, 220, 155, 0.28);
   transition: background-color 0.3s ease;

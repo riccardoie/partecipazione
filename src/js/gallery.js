@@ -22,6 +22,8 @@ const REST = [
   [-2, -1, -1.5],
   [5.5, 0.5, 0.5],
 ];
+const VISIBLE = REST.length; // cards further down would add nothing but work for the phone
+const DEAL_GAP = 200; // ms between two cards dropping onto the pile
 const SWIPE = 60; // px a card must be dragged to leave the pile
 
 const create = (tag, className, text = '') => {
@@ -37,7 +39,7 @@ const create = (tag, className, text = '') => {
 export function initGallery({ section, dialog, lang, t }) {
   if (!section) return;
 
-  const photos = story.filter((stop) => stop.name);
+  const photos = story;
   const inLang = (texts) => texts[lang] ?? texts.en ?? '';
   const altOf = (photo) => inLang(photo.alt);
   const list = section.querySelector('.pile__cards');
@@ -53,13 +55,11 @@ export function initGallery({ section, dialog, lang, t }) {
   }
 
   for (const stop of story) {
-    const picture = create(stop.name ? 'button' : 'span', stop.name ? '' : 'is-empty');
-    if (stop.name) {
-      picture.type = 'button';
-      picture.setAttribute('aria-label', `${t('gallery.open')}: ${altOf(stop)}`);
-      picture.addEventListener('click', () => open(photos.indexOf(stop)));
-      picture.append(createImage(stop, altOf(stop)));
-    }
+    const picture = create('button', '');
+    picture.type = 'button';
+    picture.setAttribute('aria-label', `${t('gallery.open')}: ${altOf(stop)}`);
+    picture.addEventListener('click', () => open(photos.indexOf(stop)));
+    picture.append(createImage(stop, altOf(stop)));
     addCard(picture, inLang(stop.text), stop.year);
   }
 
@@ -172,6 +172,7 @@ function initPile(section, cards) {
       card.style.zIndex = String(cards.length - depth);
       card.style.transform = rests.get(card).css;
       card.inert = depth > 0;
+      card.classList.toggle('is-buried', depth >= VISIBLE);
     });
     cards.forEach((card, i) => dots[i].classList.toggle('is-current', card === order[0]));
   }
@@ -186,6 +187,7 @@ function initPile(section, cards) {
       return;
     }
     moving = true;
+    card.classList.remove('is-buried');
     const out = aside(card, side);
     const leaving = card.animate([{ transform: from }, { transform: out }], {
       duration: 260,
@@ -195,7 +197,13 @@ function initPile(section, cards) {
     await leaving.finished;
     reorder();
     arrange();
-    card.animate([{ transform: out }, { transform: rests.get(card).css }], { duration: 380, easing: 'ease-out' });
+    // Seen until it has slid in underneath.
+    card.classList.remove('is-buried');
+    const arriving = card.animate([{ transform: out }, { transform: rests.get(card).css }], {
+      duration: 380,
+      easing: 'ease-out',
+    });
+    arriving.onfinish = () => card.classList.toggle('is-buried', order.indexOf(card) >= VISIBLE);
     leaving.cancel();
     moving = false;
   }
@@ -256,7 +264,8 @@ function initPile(section, cards) {
   function deal() {
     section.classList.add('is-dealt');
     if (reducedMotion.matches || !cards[0].animate) return;
-    [...order].reverse().forEach((card, i) => {
+    const dealt = order.slice(0, VISIBLE).reverse();
+    dealt.forEach((card, i) => {
       const { turn, css } = rests.get(card);
       card.animate(
         [
@@ -264,7 +273,7 @@ function initPile(section, cards) {
           { opacity: 1, offset: 0.4 },
           { opacity: 1, transform: css },
         ],
-        { duration: 650, delay: i * 200, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'backwards' },
+        { duration: 650, delay: i * DEAL_GAP, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'backwards' },
       );
     });
     setTimeout(
@@ -276,7 +285,7 @@ function initPile(section, cards) {
           easing: 'ease-in-out',
         });
       },
-      cards.length * 200 + 1200,
+      dealt.length * DEAL_GAP + 1200,
     );
   }
 
