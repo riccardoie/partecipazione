@@ -31,6 +31,13 @@ files behind "Add to calendar" (`wedding-it.ics` etc.) are generated from it on
 every build. The link preview is not: update the `og:` tags in `index.html` and
 `public/photos/link-preview.jpg` by hand if the date or place changes.
 
+## Gift page
+
+The bank details, the number of flights and the two cities the plane flies between live in `gift` in
+`src/config.js`. While `iban` is empty the published site leaves the page out;
+`npm run dev` shows it with a sample IBAN. The build stops if the IBAN's control
+digits don't add up.
+
 ## RSVP (EmailJS)
 
 Replies are emailed through [EmailJS](https://www.emailjs.com); there is no

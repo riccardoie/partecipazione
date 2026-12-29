@@ -9,6 +9,7 @@ import './styles/reveal.css';
 import './styles/heroPhoto.css';
 import './styles/sections.css';
 import './styles/gallery.css';
+import './styles/gift.css';
 
 import { couple } from './config.js';
 import { applyTranslations, detectLanguage } from './js/i18n.js';
@@ -16,6 +17,7 @@ import { renderDetails } from './js/details.js';
 import { initDrapes } from './js/drapes.js';
 import { initCalendar } from './js/calendar.js';
 import { initGallery } from './js/gallery.js';
+import { initGift } from './js/gift.js';
 import { initRsvp } from './js/rsvp.js';
 import { initRevealOnScroll } from './js/revealOnScroll.js';
 import { fitToWidth } from './js/fitText.js';
@@ -27,6 +29,7 @@ const t = applyTranslations(lang);
 renderDetails(lang, t);
 initCalendar({ link: document.getElementById('add-to-calendar'), lang });
 initGallery({ row: document.getElementById('gallery-row'), dialog: document.getElementById('lightbox'), lang, t });
+initGift({ section: document.getElementById('gift'), lang, t });
 initRsvp({ form: document.getElementById('rsvp-form'), lang, t });
 initRevealOnScroll();
 

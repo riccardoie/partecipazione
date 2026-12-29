@@ -66,6 +66,25 @@ export const photos = [
 ];
 
 /**
+ * Gift page. While `iban` is empty the published site leaves the whole page
+ * out, and `npm run dev` shows a sample. The build stops if the IBAN has a typo.
+ */
+export const gift = {
+  iban: '',
+  // Needed for transfers from some banks abroad (leave '' to hide).
+  bic: '',
+  // Name on the account (leave '' for both first names).
+  holder: '',
+  // Flights taken to see each other, every single leg counted.
+  flights: 48,
+  // Shown at the top of the boarding pass.
+  flightNumber: 'ER1703',
+  // The two cities the plane flies between.
+  from: { it: 'Roma', no: 'Roma', en: 'Rome' },
+  to: { it: 'Oslo', no: 'Oslo', en: 'Oslo' },
+};
+
+/**
  * RSVP replies are sent by email through EmailJS (https://www.emailjs.com).
  * Fill these in from the EmailJS dashboard. While they are empty, replies
  * are only simulated during local development (see js/rsvp.js).
