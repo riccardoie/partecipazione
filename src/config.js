@@ -29,14 +29,41 @@ export const wedding = {
 };
 
 /**
- * Photos for the gallery, in display order. Files live in public/photos as
- * <name>-700.webp and <name>-1400.webp; width/height are the 1400 version's.
+ * Our story: the photos of the constellation, oldest first. It ends with the
+ * wedding date, added by itself. Files live in public/photos as <name>-700.webp
+ * and <name>-1400.webp; width/height are the 1400 version's.
+ *
+ * `focus` is the part of the photo to centre in the round frame (as in CSS
+ * object-position) and `zoom` enlarges it. Without a `name` the frame is empty.
  */
-export const photos = [
+export const story = [
+  {
+    name: '',
+    year: '20??',
+    text: { it: 'Tra i banchi di scuola', no: 'På skolebenken', en: 'Back in our school days' },
+  },
+  {
+    name: 'paris',
+    width: 934,
+    height: 1400,
+    focus: '50% 62%',
+    zoom: 1.35,
+    year: '20??',
+    text: { it: 'Parigi', no: 'Paris', en: 'Paris' },
+    alt: {
+      it: 'Elisa e Riccardo davanti alla Torre Eiffel',
+      no: 'Elisa og Riccardo foran Eiffeltårnet',
+      en: 'Elisa and Riccardo in front of the Eiffel Tower',
+    },
+  },
   {
     name: 'sunset-terrace',
     width: 1050,
     height: 1400,
+    focus: '50% 25%',
+    zoom: 1.35,
+    year: '20??',
+    text: { it: 'Un tramonto sul mare', no: 'Solnedgang ved havet', en: 'Sunset by the sea' },
     alt: {
       it: 'Elisa e Riccardo su una terrazza sul porto al tramonto',
       no: 'Elisa og Riccardo på en terrasse over havnen i solnedgang',
@@ -47,20 +74,14 @@ export const photos = [
     name: 'sunset-selfie',
     width: 1400,
     height: 1050,
+    focus: '58% 50%',
+    zoom: 1,
+    year: '20??',
+    text: { it: 'Il grande sì', no: 'Det store ja-et', en: 'The big yes' },
     alt: {
       it: 'Selfie al tramonto con l’anello di fidanzamento',
       no: 'Selfie i solnedgang med forlovelsesringen',
       en: 'Sunset selfie showing the engagement ring',
-    },
-  },
-  {
-    name: 'paris',
-    width: 934,
-    height: 1400,
-    alt: {
-      it: 'Elisa e Riccardo davanti alla Torre Eiffel',
-      no: 'Elisa og Riccardo foran Eiffeltårnet',
-      en: 'Elisa and Riccardo in front of the Eiffel Tower',
     },
   },
 ];

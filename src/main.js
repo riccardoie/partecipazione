@@ -28,7 +28,7 @@ const lang = detectLanguage();
 const t = applyTranslations(lang);
 renderDetails(lang, t);
 initCalendar({ link: document.getElementById('add-to-calendar'), lang });
-initGallery({ row: document.getElementById('gallery-row'), dialog: document.getElementById('lightbox'), lang, t });
+initGallery({ sky: document.getElementById('constellation'), dialog: document.getElementById('lightbox'), lang, t });
 initGift({ section: document.getElementById('gift'), lang, t });
 initRsvp({ form: document.getElementById('rsvp-form'), lang, t });
 initRevealOnScroll();

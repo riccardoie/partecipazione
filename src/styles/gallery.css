@@ -1,94 +1,269 @@
-/* Photo gallery and full-screen viewer. Static while scrolling: the row
-   scrolls natively, nothing is animated per frame. */
+/* Our story as a constellation, and the full-screen photo viewer. The whole
+   page fits on one phone screen: the constellation takes the height left over
+   by the words above it, and everything in it scales along. */
 
 .gallery {
-  /* Heading above, photo row full width below. */
-  grid-template-rows: auto auto;
-  align-content: center;
-  padding-inline: 0;
+  --vh: 1vh;
+  padding: calc(3 * var(--vh)) 1rem calc(2 * var(--vh) + env(safe-area-inset-bottom));
+}
+
+@supports (height: 1svh) {
+  .gallery {
+    --vh: 1svh;
+  }
+}
+
+.gallery .section__inner {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
 }
 
 .gallery .section__eyebrow {
-  margin-bottom: 2rem;
+  margin-bottom: calc(0.75 * var(--vh));
+  font-size: clamp(1.05rem, calc(3 * var(--vh)), 1.6rem);
 }
 
-.gallery__row {
-  --h: clamp(320px, 60svh, 540px);
-  justify-self: stretch;
-  display: flex;
-  align-items: center;
-  /* Centred when everything fits, scrollable from the start when not. */
-  justify-content: safe center;
-  gap: 1.25rem;
+.gallery__story {
+  margin: 0 0 calc(2.5 * var(--vh));
+  font-style: italic;
+  font-size: clamp(1.25rem, min(5.9vw, calc(3.7 * var(--vh))), 2.1rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--white);
+}
+
+/* ---------- Constellation ---------- */
+
+.constellation {
+  flex: 1;
+  position: relative;
+  container-type: size;
+  width: min(100%, 30rem);
+  margin: 0 auto;
+}
+
+/* Too short to fit (phones held sideways): scrolls instead. */
+@media (max-height: 430px) {
+  .constellation {
+    flex: none;
+    height: 30rem;
+  }
+}
+
+.constellation__stars,
+.constellation__lines {
+  /* From one star to the next, and the size of a photo. The last star sits
+     --n steps down, with room for its words. */
+  --step: calc((100cqh - 1.75rem) / (var(--n) + 0.625));
+  --d: min(calc(1.25 * var(--step)), 42cqw);
   margin: 0;
-  padding: 1rem 7vw 1.5rem;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 7vw;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.gallery__row::-webkit-scrollbar {
-  display: none;
-}
-
-.gallery__item {
-  flex: none;
-  /* Full photo, never cropped: portrait photos take the row height, wide
-     ones are limited by the screen width. */
-  width: min(86vw, calc(var(--h) * var(--ar)));
-  aspect-ratio: var(--ar);
-  scroll-snap-align: center;
-  border-radius: 16px;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.5),
-    0 0 26px rgba(212, 175, 55, 0.12);
-  overflow: hidden;
-  background: var(--blue-900);
-}
-
-.gallery__open {
-  display: block;
-  width: 100%;
-  height: 100%;
   padding: 0;
-  border: 0;
-  background: none;
+  list-style: none;
+}
+
+.constellation__star {
+  --x: 2cqw;
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--i) * var(--step));
+  left: var(--x);
+  display: block;
+  width: var(--d);
+  height: var(--d);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--gold-400);
+  border-radius: 50%;
+  background: var(--blue-900);
+  box-shadow:
+    0 0 0 4px rgba(212, 175, 55, 0.14),
+    0 0 26px rgba(243, 220, 155, 0.35);
+}
+
+button.constellation__star {
   cursor: zoom-in;
 }
 
-.gallery__open img {
+button.constellation__star:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 5px;
+}
+
+/* No photo yet. */
+span.constellation__star {
+  border-style: dashed;
+}
+
+.constellation__star img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s ease;
 }
 
-.gallery__open:hover img {
-  transform: scale(1.03);
+.constellation__caption {
+  --x: 2cqw;
+  position: absolute;
+  top: calc(var(--i) * var(--step) + var(--d) / 2);
+  left: calc(var(--x) + var(--d) + 1rem);
+  right: 0;
+  margin: 0;
+  translate: 0 -50%;
+  text-align: left;
 }
 
-.gallery__open:focus-visible {
-  outline: 2px solid var(--gold-300);
-  outline-offset: -4px;
+/* Every other star is on the right, with its words on the left. */
+.constellation__stop:nth-child(even) .constellation__star {
+  left: auto;
+  right: var(--x);
 }
 
-/* Desktop: all photos side by side at a shared height. */
-@media (min-width: 900px) {
-  .gallery__row {
-    --pad: 4vw;
-    --h: min(60svh, 540px, calc((100vw - 2 * var(--pad) - var(--gaps) * 1.25rem) / var(--sum-ar)));
-    padding-inline: var(--pad);
-    scroll-padding-inline: var(--pad);
+.constellation__stop:nth-child(even) .constellation__caption {
+  left: 0;
+  right: calc(var(--x) + var(--d) + 1rem);
+  text-align: right;
+}
+
+/* Slightly uneven, like real stars. */
+.constellation__stop:nth-child(3n) > * {
+  --x: 7cqw;
+}
+
+.constellation__year,
+.constellation__text {
+  display: block;
+}
+
+.constellation__year {
+  font-size: clamp(1.25rem, calc(3.6 * var(--vh)), 1.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: lining-nums;
+  color: var(--gold-300);
+}
+
+.constellation__text {
+  font-style: italic;
+  font-size: clamp(1.05rem, calc(2.9 * var(--vh)), 1.45rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--white-soft);
+}
+
+/* The wedding day: a star of its own instead of a photo. It sits further in,
+   with its words on the far side, clear of the line that leads to it. */
+.constellation__stop.is-last {
+  --size: 2.75rem;
+  --in: calc(58cqw - var(--size) / 2);
+}
+
+.constellation__stop.is-last .constellation__star {
+  top: calc(var(--i) * var(--step) + (var(--d) - var(--size)) / 2);
+  left: var(--in);
+  right: auto;
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  border: 0;
+  background: radial-gradient(circle, rgba(243, 220, 155, 0.45), transparent 68%);
+  box-shadow: none;
+}
+
+.constellation__stop.is-last .constellation__caption {
+  left: 0;
+  right: calc(100% - var(--in) + 0.5rem);
+  text-align: right;
+}
+
+.constellation__stop.is-last:nth-child(even) .constellation__star {
+  left: auto;
+  right: var(--in);
+}
+
+.constellation__stop.is-last:nth-child(even) .constellation__caption {
+  left: calc(100% - var(--in) + 0.5rem);
+  right: 0;
+  text-align: left;
+}
+
+.constellation__star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--gold-300);
+}
+
+.constellation__line {
+  position: absolute;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: linear-gradient(90deg, var(--gold-400), var(--gold-300), var(--gold-400));
+  transform-origin: 0 50%;
+  rotate: var(--angle);
+  transform: scaleX(0);
+}
+
+/* ---------- Lighting up ---------- */
+
+/* One star after the other, each followed by the line to the next. Only
+   opacity and transform move, so the GPU does the work. */
+.constellation {
+  --pace: 0.75s;
+}
+
+.constellation__star {
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  transition-delay: calc(var(--i) * var(--pace));
+}
+
+.constellation__caption {
+  opacity: 0;
+  transition: opacity 0.8s ease calc(var(--i) * var(--pace) + 0.3s);
+}
+
+.constellation__line {
+  transition: transform 0.6s ease-in-out calc(var(--i) * var(--pace) + 0.4s);
+}
+
+.is-lit .constellation__star,
+.is-lit .constellation__caption,
+.is-lit .constellation__line {
+  opacity: 1;
+  transform: none;
+}
+
+.is-lit .is-last .constellation__star svg {
+  animation: last-star 3.2s ease-in-out infinite;
+}
+
+@keyframes last-star {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constellation__star,
+  .constellation__caption,
+  .constellation__line {
+    transform: none;
+    transition-delay: 0s;
   }
 
-  .gallery__item {
-    width: calc(var(--h) * var(--ar));
+  .is-lit .is-last .constellation__star svg {
+    animation: none;
   }
 }
 
@@ -193,11 +368,5 @@ html.is-lightbox-open {
   .lightbox__img {
     max-height: 76vh;
     max-height: 76dvh;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallery__open img {
-    transition: none;
   }
 }
