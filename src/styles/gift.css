@@ -28,14 +28,29 @@
   /* Height of the drawing; the title inside it scales along. */
   --h: clamp(10.5rem, calc(32 * var(--vh)), 24rem);
   position: relative;
+  /* Its own layer: changes in here don't repaint the starry sky behind it. */
+  will-change: transform;
 }
 
-.gift__flight {
-  display: block;
+.gift__drawing {
+  position: relative;
   height: var(--h);
-  max-width: 100%;
+  aspect-ratio: 340 / 348;
   margin: 0 auto;
+}
+
+.gift__drawing > * {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
+}
+
+/* The dots take this colour. */
+.gift__drawing canvas {
+  color: var(--gold-400);
 }
 
 /* Inside the big heart, above the small one. */
@@ -53,24 +68,9 @@
   letter-spacing: 0.16em;
 }
 
-.gift__route {
-  fill: none;
-  stroke: var(--gold-400);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 6;
-}
-
-.gift__trail {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 8;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.gift__plane {
+.gift__drawing .gift__plane {
   fill: var(--gold-300);
+  will-change: transform;
 }
 
 .gift__city circle {

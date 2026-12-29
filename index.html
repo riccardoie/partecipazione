@@ -135,43 +135,42 @@
       <section class="section gift" id="gift" aria-labelledby="gift-title">
         <div class="section__inner">
           <div class="gift__sky reveal-on-scroll">
-            <!-- Decorative. Animated in js/gift.js: out along one route and back
-                 along the other. The trail masks uncover the dots behind the plane. -->
-            <svg class="gift__flight" id="gift-flight" viewBox="30 -118 340 348" aria-hidden="true">
-              <mask id="gift-out-mask" maskUnits="userSpaceOnUse" x="0" y="-130" width="400" height="360">
-                <path class="gift__trail" id="gift-out-trail" pathLength="1" d="M80 185C115 190 165 182 200 150C235 118 268 92 262 60C257 30 212 28 200 62C188 28 143 30 138 60C132 92 165 118 200 150C235 182 285 191 320 184" />
-              </mask>
-              <mask id="gift-back-mask" maskUnits="userSpaceOnUse" x="0" y="-130" width="400" height="360">
-                <path class="gift__trail" id="gift-back-trail" pathLength="1" d="M320 184C285 191 235 182 200 150C140 100 36 40 40 -30C44 -82 90 -112 128 -112C165 -112 192 -95 200 -68C208 -95 235 -112 272 -112C310 -112 356 -82 360 -30C364 40 260 100 200 150C165 182 115 190 80 185" />
-              </mask>
-              <path class="gift__big-heart" d="M200 150C140 100 36 40 40 -30C44 -82 90 -112 128 -112C165 -112 192 -95 200 -68C208 -95 235 -112 272 -112C310 -112 356 -82 360 -30C364 40 260 100 200 150Z" />
-              <g class="gift__heart">
-                <path d="M200 150C235 118 268 92 262 60C257 30 212 28 200 62C188 28 143 30 138 60C132 92 165 118 200 150Z" />
-                <text x="198" y="97" data-gift="initials"></text>
-              </g>
-              <path class="gift__route" id="gift-out-route" mask="url(#gift-out-mask)" d="M80 185C115 190 165 182 200 150C235 118 268 92 262 60C257 30 212 28 200 62C188 28 143 30 138 60C132 92 165 118 200 150C235 182 285 191 320 184" />
-              <!-- The way back shares the legs to the cities, so only its heart is dotted. -->
-              <path class="gift__route" mask="url(#gift-back-mask)" d="M200 150C140 100 36 40 40 -30C44 -82 90 -112 128 -112C165 -112 192 -95 200 -68C208 -95 235 -112 272 -112C310 -112 356 -82 360 -30C364 40 260 100 200 150" />
-              <path id="gift-back-route" fill="none" d="M320 184C285 191 235 182 200 150C140 100 36 40 40 -30C44 -82 90 -112 128 -112C165 -112 192 -95 200 -68C208 -95 235 -112 272 -112C310 -112 356 -82 360 -30C364 40 260 100 200 150C165 182 115 190 80 185" />
-              <g class="gift__city">
-                <circle class="gift__halo" cx="80" cy="185" r="9" />
-                <circle class="gift__dot-from" cx="80" cy="185" r="3.5" />
-                <text x="80" y="222" data-gift="from"></text>
-              </g>
-              <g class="gift__city">
-                <circle class="gift__halo" cx="320" cy="185" r="9" />
-                <circle class="gift__dot-to" cx="320" cy="185" r="3.5" />
-                <text x="320" y="222" data-gift="to"></text>
-              </g>
-              <!-- Counts up while the plane flies. -->
-              <g class="gift__count">
-                <text class="gift__number" id="gift-number" x="200" y="205"></text>
-                <text x="200" y="224" data-i18n="gift.flights">flights</text>
-              </g>
-              <g id="gift-plane">
-                <path class="gift__plane" transform="rotate(90) scale(1.15) translate(-11.5 -12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z" />
-              </g>
-            </svg>
+            <!-- Decorative, animated in js/gift.js: out along one route and back
+                 along the other. The dots (canvas) and the plane are layers of
+                 their own, so that moving the plane repaints nothing. -->
+            <div class="gift__drawing" id="gift-flight" aria-hidden="true">
+              <svg viewBox="30 -118 340 348">
+                <defs>
+                  <path id="gift-out-route" d="M80 185C115 190 165 182 200 150C235 118 268 92 262 60C257 30 212 28 200 62C188 28 143 30 138 60C132 92 165 118 200 150C235 182 285 191 320 184" />
+                  <path id="gift-back-route" d="M320 184C285 191 235 182 200 150C140 100 36 40 40 -30C44 -82 90 -112 128 -112C165 -112 192 -95 200 -68C208 -95 235 -112 272 -112C310 -112 356 -82 360 -30C364 40 260 100 200 150C165 182 115 190 80 185" />
+                </defs>
+                <path class="gift__big-heart" d="M200 150C140 100 36 40 40 -30C44 -82 90 -112 128 -112C165 -112 192 -95 200 -68C208 -95 235 -112 272 -112C310 -112 356 -82 360 -30C364 40 260 100 200 150Z" />
+                <g class="gift__heart">
+                  <path d="M200 150C235 118 268 92 262 60C257 30 212 28 200 62C188 28 143 30 138 60C132 92 165 118 200 150Z" />
+                  <text x="198" y="97" data-gift="initials"></text>
+                </g>
+                <g class="gift__city">
+                  <circle class="gift__halo" cx="80" cy="185" r="9" />
+                  <circle class="gift__dot-from" cx="80" cy="185" r="3.5" />
+                  <text x="80" y="222" data-gift="from"></text>
+                </g>
+                <g class="gift__city">
+                  <circle class="gift__halo" cx="320" cy="185" r="9" />
+                  <circle class="gift__dot-to" cx="320" cy="185" r="3.5" />
+                  <text x="320" y="222" data-gift="to"></text>
+                </g>
+                <!-- Counts up while the plane flies. -->
+                <g class="gift__count">
+                  <text class="gift__number" id="gift-number" x="200" y="205"></text>
+                  <text x="200" y="224" data-i18n="gift.flights">flights</text>
+                </g>
+              </svg>
+              <canvas id="gift-dots"></canvas>
+              <!-- Drawn at the centre of the picture and moved from there. -->
+              <svg class="gift__plane" id="gift-plane" viewBox="30 -118 340 348">
+                <path transform="translate(200 56) rotate(90) scale(1.15) translate(-11.5 -12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z" />
+              </svg>
+            </div>
             <p class="section__eyebrow" id="gift-title" data-i18n="gift.eyebrow">Gifts</p>
           </div>
 
