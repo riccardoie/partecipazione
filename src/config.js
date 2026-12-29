@@ -66,8 +66,8 @@ export const photos = [
 ];
 
 /**
- * Gift page. While `iban` is empty the published site leaves the whole page
- * out, and `npm run dev` shows a sample. The build stops if the IBAN has a typo.
+ * Gift page. While `iban` is empty the card says "Coming soon" in its place,
+ * without the copy button. The build stops if the IBAN has a typo.
  */
 export const gift = {
   iban: '',

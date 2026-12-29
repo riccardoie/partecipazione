@@ -34,8 +34,8 @@ every build. The link preview is not: update the `og:` tags in `index.html` and
 ## Gift page
 
 The bank details, the number of flights and the two cities the plane flies between live in `gift` in
-`src/config.js`. While `iban` is empty the published site leaves the page out;
-`npm run dev` shows it with a sample IBAN. The build stops if the IBAN's control
+`src/config.js`. While `iban` is empty the card says "Coming soon"
+instead, without the copy button. The build stops if the IBAN's control
 digits don't add up.
 
 ## RSVP (EmailJS)

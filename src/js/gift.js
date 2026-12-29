@@ -11,9 +11,6 @@ const TURN = 600; // ms on the ground, turning round
 const BACK = 4800; // ms for the flight back (big heart, around the title)
 const COPIED_FOR = 2500; // ms the button says "copied"
 
-// Shown only by `npm run dev` while no IBAN is filled in (a textbook example).
-const SAMPLE = { iban: 'IT60X0542811101000000123456', bic: 'XXXXITXX' };
-
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 /**
@@ -21,16 +18,7 @@ const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
  */
 export function initGift({ section, lang, t }) {
   if (!section) return;
-  let { iban, bic } = gift;
-  if (!iban) {
-    // Never publish a page that asks for gifts without saying where to.
-    if (!import.meta.env.DEV) {
-      section.remove();
-      return;
-    }
-    console.info('[gift] No IBAN in src/config.js; showing a sample one.');
-    ({ iban, bic } = SAMPLE);
-  }
+  const { iban, bic } = gift;
 
   const fill = (name, text) => {
     for (const el of section.querySelectorAll(`[data-gift="${name}"]`)) el.textContent = text;
@@ -41,11 +29,13 @@ export function initGift({ section, lang, t }) {
   fill('initials', `${couple.first[0]} & ${couple.second[0]}`);
   fill('flight-number', gift.flightNumber);
   fill('holder', gift.holder || `${couple.first} & ${couple.second}`);
-  fill('iban', formatIban(iban));
+  fill('iban', iban ? formatIban(iban) : t('gift.soon'));
   fill('bic', bic);
   section.querySelector('#gift-bic-row').hidden = !bic;
+  section.querySelector('.pass').classList.toggle('is-pending', !iban);
+  section.querySelector('.pass__copy').hidden = !iban;
+  if (iban) initCopy(section, compactIban(iban), t);
 
-  initCopy(section, compactIban(iban), t);
   initFlight(section.querySelector('#gift-flight'), gift.flights);
 }
 
