@@ -58,33 +58,16 @@
 
 .details__date {
   margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0.35em;
-  font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
-  font-size: clamp(3rem, 14vw, 6rem);
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: var(--white);
+  /* As large as fits on one line on phones. */
+  font-size: clamp(1.6rem, 8.4vw, 3.75rem);
+  line-height: 1.15;
+  color: var(--gold-300);
   text-shadow: 0 0 28px rgba(212, 175, 55, 0.3);
 }
 
-.details__sep {
-  color: var(--gold-500);
-  font-size: 0.5em;
-  transform: translateY(-0.4em);
-}
-
-.details__long {
-  margin: 1.25rem 0 0;
-  font-style: italic;
-  font-size: clamp(1.35rem, 5.5vw, 1.8rem);
-  color: var(--gold-300);
-}
-
-.details__long::first-letter {
+.details__date::first-letter {
   text-transform: uppercase;
 }
 
@@ -218,10 +201,6 @@
 
 .details .section__eyebrow {
   margin-bottom: clamp(1rem, calc(3 * var(--vh)), 3rem);
-}
-
-.details .details__long {
-  margin-top: clamp(1.25rem, calc(3 * var(--vh)), 2.5rem);
 }
 
 .details .section__divider {
