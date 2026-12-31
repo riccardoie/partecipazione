@@ -224,7 +224,7 @@ export const gift = {
   // Name on the account (leave '' for both first names).
   holder: '',
   // Flights taken to see each other, every single leg counted.
-  flights: 48,
+  flights: 50,
   // Shown at the top of the boarding pass.
   flightNumber: 'ER1703',
   // The two cities the plane flies between.
