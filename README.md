@@ -53,7 +53,6 @@ backend. To set it up:
    | `{{attending}}` | `yes` or `no`                                 |
    | `{{guests}}`    | Number of people (0 when not attending)       |
    | `{{allergies}}` | Allergies / dietary requirements, or `-`      |
-   | `{{language}}`  | Page language the guest used (`it`/`no`/`en`) |
 
    Example subject: `RSVP: {{name}} ({{attending}}, {{guests}})`
 

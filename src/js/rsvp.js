@@ -36,9 +36,9 @@ async function send(params) {
 }
 
 /**
- * @param {{ form: HTMLFormElement, lang: string, t: (key: string) => string }} opts
+ * @param {{ form: HTMLFormElement, t: (key: string) => string }} opts
  */
-export function initRsvp({ form, lang, t }) {
+export function initRsvp({ form, t }) {
   if (!form) return;
 
   const coming = form.querySelector('#rsvp-coming');
@@ -105,7 +105,6 @@ export function initRsvp({ form, lang, t }) {
       attending: yes ? 'yes' : 'no',
       guests: yes ? Number(guests.value) : 0,
       allergies: (yes && form.elements.allergies.value.trim()) || '-',
-      language: lang,
     };
 
     setSending(true);
