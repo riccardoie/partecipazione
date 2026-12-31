@@ -189,13 +189,13 @@ export const story = [
     name: 'proposal',
     width: 1400,
     height: 933,
-    focus: '65% 50%',
+    focus: '94% 50%',
     date: { year: 2026, month: 7, day: 18 },
-    text: { it: 'Ha detto sì!', no: 'Svaret ble ja!', en: 'The answer was yes!' },
+    text: { it: 'Ha detto sì!', no: 'Hun sa ja!', en: 'She said yes!' },
     alt: {
-      it: 'Riccardo bacia Elisa sulla guancia in barca',
-      no: 'Riccardo kysser Elisa på kinnet om bord i en båt',
-      en: 'Riccardo kissing Elisa on the cheek on a boat',
+      it: 'Elisa e Riccardo si baciano in barca al tramonto, con un mazzo di rose rosse',
+      no: 'Elisa og Riccardo kysser om bord i en båt i solnedgang, med en bukett røde roser',
+      en: 'Elisa and Riccardo kissing on a boat at sunset, with a bouquet of red roses',
     },
   },
   {
