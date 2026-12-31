@@ -122,7 +122,7 @@ button.polaroid__picture:focus-visible {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: calc(0.05 * var(--w));
+  gap: calc(0.03 * var(--w));
   background:
     radial-gradient(1px 1px at 20% 18%, #fff, transparent),
     radial-gradient(1.5px 1.5px at 78% 14%, #fff, transparent),
@@ -134,10 +134,57 @@ button.polaroid__picture:focus-visible {
     radial-gradient(circle at 50% 40%, var(--blue-700), var(--blue-950) 75%);
 }
 
-.is-sky svg {
-  width: calc(0.26 * var(--w));
+.star {
+  width: calc(0.6 * var(--w));
+  overflow: visible;
+}
+
+.star__ring {
+  fill: none;
+  stroke: var(--gold-300);
+  stroke-width: 0.5;
+  opacity: 0.45;
+}
+
+.star__sparkle {
   fill: var(--gold-300);
-  filter: drop-shadow(0 0 12px rgba(243, 220, 155, 0.7));
+}
+
+/* Only opacity moves, and only once the card can be seen. */
+.star__glow,
+.star__sparkle {
+  animation: star-twinkle 3.6s ease-in-out infinite alternate;
+}
+
+.star__sparkle {
+  animation-duration: 2.3s;
+}
+
+.star__sparkle:nth-last-child(2) {
+  animation-delay: -1.5s;
+}
+
+.star__sparkle:last-child {
+  animation-delay: -3.1s;
+}
+
+.is-buried .star * {
+  animation-play-state: paused;
+}
+
+@keyframes star-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star * {
+    animation: none;
+  }
 }
 
 .polaroid__date {
@@ -162,10 +209,20 @@ button.polaroid__picture:focus-visible {
 .polaroid__text {
   font-family: var(--font-script);
   font-size: calc(0.108 * var(--w));
-  white-space: nowrap;
+  text-align: center;
+  white-space: pre;
 }
 
-.polaroid__year {
+.polaroid__text.is-long {
+  font-size: calc(0.088 * var(--w));
+}
+
+.polaroid__text.is-two-lines {
+  font-size: calc(0.078 * var(--w));
+  line-height: 1;
+}
+
+.polaroid__when {
   font-size: calc(0.066 * var(--w));
   font-weight: 600;
   letter-spacing: 0.08em;

@@ -34,7 +34,8 @@ export const wedding = {
  * and <name>-1400.webp; width/height are the 1400 version's.
  *
  * `focus` is the part of the photo to centre in the frame (as in CSS
- * object-position). `year` is shown under the words (leave '' to hide).
+ * object-position). In `text`, \n starts a second line. `date` is shown under the words, in the visitor's language:
+ * year, month (1-12) and, if you like, day (leave it out to hide).
  */
 export const story = [
   {
@@ -42,8 +43,8 @@ export const story = [
     width: 1162,
     height: 1400,
     focus: '50% 50%',
-    year: '',
-    text: { it: 'La recita di scuola', no: 'Skoleforestillingen', en: 'The school play' },
+    date: { year: 2012, month: 6 },
+    text: { it: 'Tutto ebbe inizio', no: 'Slik begynte alt', en: 'Where it all began' },
     alt: {
       it: 'Elisa e Riccardo da bambini, in costume alla recita di scuola',
       no: 'Elisa og Riccardo som barn, i kostyme på skoleforestillingen',
@@ -55,8 +56,8 @@ export const story = [
     width: 1400,
     height: 1050,
     focus: '10% 50%',
-    year: '',
-    text: { it: 'L’inizio di noi', no: 'Da vi ble oss', en: 'The start of us' },
+    date: { year: 2025, month: 3, day: 17 },
+    text: { it: 'Finalmente insieme', no: 'Endelig sammen', en: 'Together at last' },
     alt: {
       it: 'Selfie di Elisa e Riccardo sopra il lago',
       no: 'Selfie av Elisa og Riccardo over innsjøen',
@@ -68,8 +69,8 @@ export const story = [
     width: 1050,
     height: 1400,
     focus: '50% 60%',
-    year: '',
-    text: { it: 'Il primo viaggio', no: 'Den første turen', en: 'Our first trip' },
+    date: { year: 2025, month: 5 },
+    text: { it: 'La nostra prima gita insieme', no: 'Vår første tur sammen', en: 'Our first trip together' },
     alt: {
       it: 'Elisa e Riccardo camminano mano nella mano in montagna',
       no: 'Elisa og Riccardo går hånd i hånd på fjellet',
@@ -81,8 +82,8 @@ export const story = [
     width: 788,
     height: 1400,
     focus: '50% 92%',
-    year: '',
-    text: { it: 'Vacanze al mare', no: 'Ferie ved havet', en: 'Days by the sea' },
+    date: { year: 2025, month: 7 },
+    text: { it: 'Prima vacanza insieme', no: 'Første ferie sammen', en: 'First holiday together' },
     alt: {
       it: 'Elisa e Riccardo sul lungomare',
       no: 'Elisa og Riccardo på strandpromenaden',
@@ -94,7 +95,7 @@ export const story = [
     width: 787,
     height: 1400,
     focus: '50% 95%',
-    year: '',
+    date: { year: 2025, month: 7 },
     text: { it: 'Al tramonto', no: 'I solnedgang', en: 'At sunset' },
     alt: {
       it: 'Elisa e Riccardo sulla spiaggia al tramonto',
@@ -107,8 +108,12 @@ export const story = [
     width: 1400,
     height: 787,
     focus: '63% 50%',
-    year: '',
-    text: { it: 'Alla fine del mondo', no: 'Verdens Ende', en: 'The end of the world' },
+    date: { year: 2025, month: 8 },
+    text: {
+      it: 'Alla fine del mondo!\n(Verdens Ende)',
+      no: 'Ved Verdens Ende!',
+      en: 'At the end of the world!\n(Verdens Ende)',
+    },
     alt: {
       it: 'Selfie di Elisa e Riccardo sugli scogli di Verdens Ende, in Norvegia',
       no: 'Selfie av Elisa og Riccardo på svabergene ved Verdens Ende',
@@ -120,8 +125,8 @@ export const story = [
     width: 1050,
     height: 1400,
     focus: '50% 80%',
-    year: '',
-    text: { it: 'La laurea di Elisa', no: 'Elisa er ferdig!', en: 'Elisa graduates' },
+    date: { year: 2025, month: 10 },
+    text: { it: 'Elisa si laurea!', no: 'Elisa er ferdig!', en: 'Elisa graduates!' },
     alt: {
       it: 'Elisa con la corona d’alloro e i fiori, accanto a Riccardo',
       no: 'Elisa med laurbærkrans og blomster, ved siden av Riccardo',
@@ -133,8 +138,8 @@ export const story = [
     width: 1400,
     height: 787,
     focus: '38% 50%',
-    year: '',
-    text: { it: 'Oslo sotto la neve', no: 'Oslo i snø', en: 'Oslo in the snow' },
+    date: { year: 2026, month: 1 },
+    text: { it: 'La prima volta sulla neve', no: 'Første gang i snøen', en: 'Our first time in the snow' },
     alt: {
       it: 'Selfie di Elisa e Riccardo sulla neve a Oslo',
       no: 'Selfie av Elisa og Riccardo i snøen i Oslo',
@@ -146,8 +151,8 @@ export const story = [
     width: 934,
     height: 1400,
     focus: '50% 40%',
-    year: '',
-    text: { it: 'Parigi', no: 'Paris', en: 'Paris' },
+    date: { year: 2026, month: 4 },
+    text: { it: 'Sotto la Tour Eiffel', no: 'Under Eiffeltårnet', en: 'Under the Eiffel Tower' },
     alt: {
       it: 'Elisa e Riccardo davanti alla Torre Eiffel',
       no: 'Elisa og Riccardo foran Eiffeltårnet',
@@ -159,8 +164,8 @@ export const story = [
     width: 931,
     height: 1400,
     focus: '50% 10%',
-    year: '',
-    text: { it: 'La laurea di Riccardo', no: 'Riccardo er ferdig!', en: 'Riccardo graduates' },
+    date: { year: 2026, month: 6 },
+    text: { it: 'Riccardo si laurea!', no: 'Riccardo er ferdig!', en: 'Riccardo graduates!' },
     alt: {
       it: 'Riccardo con la tesi, accanto a Elisa',
       no: 'Riccardo med masteroppgaven, ved siden av Elisa',
@@ -172,8 +177,8 @@ export const story = [
     width: 1400,
     height: 932,
     focus: '62% 50%',
-    year: '',
-    text: { it: 'Invitati a nozze', no: 'Bryllupsgjester', en: 'Wedding guests' },
+    date: { year: 2026, month: 6 },
+    text: { it: 'Quel sorriso lì', no: 'Det smilet der', en: 'That smile right there' },
     alt: {
       it: 'Elisa e Riccardo si guardano sorridendo davanti alle ortensie',
       no: 'Elisa og Riccardo smiler til hverandre foran hortensiaene',
@@ -185,8 +190,8 @@ export const story = [
     width: 1400,
     height: 933,
     focus: '65% 50%',
-    year: '',
-    text: { it: 'Il grande sì', no: 'Det store ja-et', en: 'The big yes' },
+    date: { year: 2026, month: 7, day: 18 },
+    text: { it: 'Ha detto sì!', no: 'Svaret ble ja!', en: 'The answer was yes!' },
     alt: {
       it: 'Riccardo bacia Elisa sulla guancia in barca',
       no: 'Riccardo kysser Elisa på kinnet om bord i en båt',
@@ -198,8 +203,8 @@ export const story = [
     width: 787,
     height: 1400,
     focus: '50% 100%',
-    year: '',
-    text: { it: 'Un cielo di madreperla', no: 'Perlemorskyer', en: 'A mother-of-pearl sky' },
+    date: { year: 2026, month: 12 },
+    text: { it: 'Sotto un cielo di madreperla', no: 'Under perlemorskyer', en: 'Under a mother-of-pearl sky' },
     alt: {
       it: 'Elisa e Riccardo su una terrazza sotto un cielo di nuvole madreperlacee',
       no: 'Elisa og Riccardo på en takterrasse under perlemorskyer',

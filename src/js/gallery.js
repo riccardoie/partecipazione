@@ -10,8 +10,29 @@ import { story, wedding } from '../config.js';
 const src = (name, size) => `photos/${name}-${size}.webp`;
 const pad = (n) => String(n).padStart(2, '0');
 
-// Four-pointed star.
-const STAR = 'M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z';
+// The star on the last card: four long rays and four short ones, each with a
+// light and a shaded side like a cut gem, over a soft glow and a fine ring.
+const ray = (angle, length, width, light, shade) => {
+  const side = (x) => `M0 0V${-length}Q${x * 0.22} ${-length * 0.3} ${x} ${-width}Z`;
+  return `<g transform="rotate(${angle})"><path d="${side(-width)}" fill="${light}" /><path d="${side(width)}" fill="${shade}" /></g>`;
+};
+const rays = (from, ...shape) => [0, 90, 180, 270].map((angle) => ray(from + angle, ...shape)).join('');
+const sparkle = (x, y, size) =>
+  `<path class="star__sparkle" transform="translate(${x} ${y}) scale(${size})" d="M0-6Q.6-.6 6 0Q.6.6 0 6Q-.6.6-6 0Q-.6-.6 0-6Z" />`;
+const STAR = `<svg class="star" viewBox="-60 -60 120 120" aria-hidden="true">
+  <defs>
+    <radialGradient id="star-glow">
+      <stop offset="0" stop-color="#fff6d8" stop-opacity="0.75" />
+      <stop offset="0.3" stop-color="#f3dc9b" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#f3dc9b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle class="star__glow" r="46" fill="url(#star-glow)" />
+  <circle class="star__ring" r="31" />
+  ${rays(45, 25, 4.5, '#e6c46a', '#a8862a')}
+  ${rays(0, 56, 6.5, '#fffaf0', '#dcb650')}
+  ${sparkle(36, -35, 1)}${sparkle(-41, -27, 0.6)}${sparkle(-33, 38, 0.8)}
+</svg>`;
 
 // How each card lies on the pile: turned (degrees) and shifted (% of its size).
 const REST = [
@@ -24,6 +45,7 @@ const REST = [
 ];
 const VISIBLE = REST.length; // cards further down would add nothing but work for the phone
 const DEAL_GAP = 200; // ms between two cards dropping onto the pile
+const LONG = 23; // letters in a caption before it is written smaller, to stay on one line
 const SWIPE = 60; // px a card must be dragged to leave the pile
 
 const create = (tag, className, text = '') => {
@@ -32,6 +54,18 @@ const create = (tag, className, text = '') => {
   el.textContent = text;
   return el;
 };
+
+/** "Giugno 2012", or "17 marzo 2025" when there is a day. */
+function formatDate(date, lang) {
+  if (!date) return '';
+  const locale = { it: 'it-IT', no: 'nb-NO', en: 'en-GB' }[lang] ?? 'en-GB';
+  const text = new Intl.DateTimeFormat(locale, {
+    day: date.day ? 'numeric' : undefined,
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(date.year, date.month - 1, date.day ?? 1));
+  return text[0].toUpperCase() + text.slice(1);
+}
 
 /**
  * @param {{ section: HTMLElement, dialog: HTMLDialogElement, lang: string, t: (key: string) => string }} opts
@@ -44,11 +78,12 @@ export function initGallery({ section, dialog, lang, t }) {
   const altOf = (photo) => inLang(photo.alt);
   const list = section.querySelector('.pile__cards');
 
-  function addCard(picture, text, year) {
+  function addCard(picture, text, date) {
     const li = create('li', 'polaroid');
     const caption = create('p', 'polaroid__caption');
-    caption.append(create('span', 'polaroid__text', text));
-    if (year) caption.append(create('span', 'polaroid__year', year));
+    const size = text.includes('\n') ? ' is-two-lines' : text.length > LONG ? ' is-long' : '';
+    caption.append(create('span', `polaroid__text${size}`, text));
+    if (date) caption.append(create('span', 'polaroid__when', date));
     picture.classList.add('polaroid__picture');
     li.append(picture, caption);
     list.append(li);
@@ -60,13 +95,13 @@ export function initGallery({ section, dialog, lang, t }) {
     picture.setAttribute('aria-label', `${t('gallery.open')}: ${altOf(stop)}`);
     picture.addEventListener('click', () => open(photos.indexOf(stop)));
     picture.append(createImage(stop, altOf(stop)));
-    addCard(picture, inLang(stop.text), stop.year);
+    addCard(picture, inLang(stop.text), formatDate(stop.date, lang));
   }
 
   // The last card: the wedding day, on a night sky.
   const { day, month, year } = wedding.date;
   const sky = create('span', 'is-sky');
-  sky.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" /></svg>`;
+  sky.innerHTML = STAR;
   sky.append(create('span', 'polaroid__date', `${pad(day)} · ${pad(month)} · ${year}`));
   addCard(sky, t('gallery.next-chapter'));
 
